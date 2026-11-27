@@ -53,8 +53,18 @@ export function seedPetals(): PondPetal[] {
 }
 
 export function addPetal(list: PondPetal[], p: PondPetal) {
-  if (list.length >= MAX_PETALS) list.splice(list.findIndex((q) => q.air <= 0), 1);
+  if (list.length >= MAX_PETALS) {
+    // make room by retiring a petal on a pad first, else the one closest to fading
+    let k = list.findIndex((q) => q.air <= 0 && q.onPad);
+    if (k < 0) {
+      let best = -Infinity;
+      list.forEach((q, i) => { const r = q.air > 0 ? -Infinity : q.age / q.life; if (r > best) { best = r; k = i; } });
+    }
+    if (k < 0) return false;
+    list.splice(k, 1);
+  }
   list.push(p);
+  return true;
 }
 
 /** Advance petals by dt seconds. Landing petals ripple the water and catch a koi's eye. */
@@ -64,7 +74,7 @@ export function stepPetals(list: PondPetal[], dt: number, t: number, hooks: Peta
     if (p.air > 0) {
       p.air -= dt;
       p.vx *= 1 - dt * 0.4;
-      p.vy += (40 - p.vy) * dt * 0.8;
+      p.vy += (-22 - p.vy) * dt * 0.8; // the breeze lifts it out over open water
       p.x += p.vx * dt; p.y += p.vy * dt;
       p.ph += dt * 4;
       if (p.air <= 0 || !inPaper(p.x, p.y)) {

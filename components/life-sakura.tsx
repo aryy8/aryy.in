@@ -262,7 +262,7 @@ export function LifeSakura() {
       p.c = BLOOM_HI - 2 + ((Math.random() * 3) | 0);
       p.a = 1; p.wait = 0; p.rest = 0;
       const pond = pondBus.get()?.rect();
-      p.carry = !!pond && pond.top < window.innerHeight && pond.bottom > 0 && Math.random() < 0.5;
+      p.carry = !!pond && pond.top < window.innerHeight && pond.bottom > 0 && Math.random() < 0.35;
     };
 
     const draw = () => {
@@ -317,7 +317,7 @@ export function LifeSakura() {
           if (p.a <= 0) p.wait = Math.random() * 240 + 1;
           continue;
         }
-        p.vy += ((p.carry ? 0.17 : 0.37) - p.vy) * 0.03 * f;
+        p.vy += ((p.carry ? 0.02 : 0.37) - p.vy) * 0.03 * f;
         p.vx += ((p.carry ? 0.85 : 0.16) - p.vx) * 0.04 * f;
         const dx = p.x - mx, dy = p.y - my, d2 = dx * dx + dy * dy;
         if (d2 < WIND_R * WIND_R) {

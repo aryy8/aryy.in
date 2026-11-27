@@ -129,12 +129,13 @@ export function LifeKoiPond() {
         pondBus.set({
           rect: () => (onScreen && instance ? host.getBoundingClientRect() : null),
           catchPetal: (cx, cy, vx, vy, shade) => {
-            if (!petalsMod || reducedMotion) return false;
+            // one petal at a time, so the pond fills slowly instead of all at once
+            if (!petalsMod || reducedMotion || clock - lastCatch < 0.9) return false;
             const r = host.getBoundingClientRect();
             const k = PIECE_W / r.width;
             const p = petalsMod.makePetal((cx - r.left) * k, (cy - r.top) * k, vx * k, vy * k, 1.4 + Math.random() * 1.2);
             p.shade = shade;
-            petalsMod.addPetal(petals, p);
+            if (!petalsMod.addPetal(petals, p)) return false;
             lastCatch = clock;
             return true;
           },
