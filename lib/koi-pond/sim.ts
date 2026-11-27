@@ -1099,3 +1099,18 @@ export function stepSim(sim: SimState, dt: number, acc: number): number {
   }
   return 0;
 }
+
+/** A petal landed at (x, y): the nearer calm koi turns to drift over and look at it. */
+export function lureTo(sim: SimState, x: number, y: number) {
+  if (sim.reduced) return;
+  const gx = clamp(x, 110, 690);
+  const gy = clamp(y, 100, 510);
+  if (waterClear(gx, gy) < 40 || edgeClear(gx, gy) < 90) return;
+  const [a, b] = sim.fish;
+  const f = Math.hypot(a.pos.x - gx, a.pos.y - gy) <= Math.hypot(b.pos.x - gx, b.pos.y - gy) ? a : b;
+  if (f.fleeT > 0 || lotusSdf(gx, gy).d < bodyLen(f) * 0.6) return;
+  f.goalX = gx;
+  f.goalY = gy;
+  f.goalT = 6 + rand() * 3;
+  f.planT = 0;
+}

@@ -1,8 +1,15 @@
 import * as THREE from "three";
-import type { MountPiece, PieceInstance } from "./types";
+import type { PieceContext, PieceInstance } from "./types";
+
+/** Extra hooks /life uses so sakura petals can land on the water. u, v are 0..1 across the piece. */
+export interface KoiPondInstance extends PieceInstance {
+  drop(u: number, v: number, strength?: number): void;
+  lure(u: number, v: number): void;
+}
 import { FULLSCREEN_VERT, GLSurface, PingPong } from "./glpiece";
 import {
   createSim,
+  lureTo,
   pokeAt,
   setPointer,
   stepSim,
@@ -142,7 +149,7 @@ function buildFlowTexture(plate: THREE.Texture | null): THREE.DataTexture {
   return t;
 }
 
-const mount: MountPiece = async (ctx): Promise<PieceInstance> => {
+const mount = async (ctx: PieceContext): Promise<KoiPondInstance> => {
   const gl = new GLSurface(ctx.el);
   gl.setSize(ctx.width, ctx.height);
 
@@ -307,6 +314,13 @@ const mount: MountPiece = async (ctx): Promise<PieceInstance> => {
   };
 
   return {
+    drop(u, v, strength = 0.07) {
+      if (ctx.reducedMotion) return;
+      addDrop({ x: u, y: v }, 0.022, strength);
+    },
+    lure(u, v) {
+      lureTo(state, u * W, v * H);
+    },
     setResolution(ppu) {
       const w = Math.max(1, Math.round(ctx.width * ppu));
       const h = Math.max(1, Math.round(ctx.height * ppu));
