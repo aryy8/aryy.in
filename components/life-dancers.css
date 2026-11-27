@@ -1,20 +1,24 @@
 .life-dancers {
+  container-type: inline-size;
   display: flex;
   justify-content: center;
   align-items: flex-end;
-  gap: clamp(0.25rem, 1.5vw, 1rem);
-  margin: 2rem auto 0;
-  max-width: 100%;
+  gap: 0.5rem;
+  width: 100%;
+  margin: 2rem 0 0;
   pointer-events: none;
   user-select: none;
 }
-.life-dancers picture { display: contents; }
+.life-dancers picture { display: block; flex: none; line-height: 0; }
+/* five sprites ≈ 5 × their height wide in total, so size them from the column width */
 .life-dancers .life-dancer {
   display: block;
-  height: clamp(52px, 15vw, 120px);
+  flex: none;
+  height: min(120px, calc((100cqw - 2rem) / 5));
   width: auto;
   max-width: none;
-  margin: 0;
+  margin: 0 !important;
+  float: none;
   border-radius: 0;
   box-shadow: none;
 }
