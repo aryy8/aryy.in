@@ -319,7 +319,12 @@ html:not(.dark) .life-px:hover .life-px-text { text-decoration-color: #1d4ed8; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
 
 /* Koi pond from art.aryy.in at the end of /life */
-.life-koi { position: relative; width: 100%; aspect-ratio: 4 / 3; margin: 2.5rem 0 0; }
+.life-koi {
+  position: relative; aspect-ratio: 4 / 3; margin: 2rem 0 0;
+  /* wider than the text, stopping short of the sakura in the left gutter */
+  width: min(860px, calc(100vw - 32px), max(100%, calc(100vw - 2 * min(300px, (100vw - 768px) / 2))));
+  left: 50%; transform: translateX(-50%);
+}
 .life-koi-surface { position: absolute; inset: 0; cursor: crosshair; touch-action: pan-y; }
 .life-koi-surface canvas { display: block; width: 100%; height: 100%; }
 .life-koi-petals { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; z-index: 1; }
