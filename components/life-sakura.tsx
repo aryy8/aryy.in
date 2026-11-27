@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { pondBus, SAKURA_PALETTES as PALETTES } from "@/lib/life-pond-bus";
 
 // Pixel-art cherry blossom tree standing in the left gutter of /life.
 // Petals keep falling from the canopy and the cursor blows them around like wind.
@@ -11,15 +12,12 @@ const WIND_R = 18;           // art px radius of cursor influence
 const MAX_GUST = 3;          // art px/frame cap on cursor speed used as wind
 const MAX_PETAL_V = 1.2;     // art px/frame
 
-// 1-4 bark (outline -> lit), 5-10 blossom (deep shadow -> highlight), 11 ground shadow
-const PALETTES = {
-  dark: ["", "#140c0f", "#33222a", "#563d44", "#836670", "#6e2547", "#9c3c64", "#c75f8a", "#e78bae", "#f6b8ce", "#ffe3ee", "#1d1218"],
-  light: ["", "#24170f", "#4a3328", "#735446", "#a3836f", "#9c3360", "#c74c7b", "#e2729c", "#f197b9", "#f8bfd3", "#fde4ed", "#ebe3e1"],
-};
+// palette indices: 1-4 bark, 5-10 blossom, 11 ground shadow (see lib/life-pond-bus)
 const BLOOM_LO = 5, BLOOM_HI = 10, GROUND = 11;
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
-type Petal = { x: number; y: number; vx: number; vy: number; ph: number; c: number; a: number; wait: number; rest: number };
+// carry: the breeze is taking this petal over to the koi pond
+type Petal = { x: number; y: number; vx: number; vy: number; ph: number; c: number; a: number; wait: number; rest: number; carry: boolean };
 type Box = { left: number; right: number; top: number; bottom: number };
 
 function mulberry32(seed: number) {
@@ -263,6 +261,8 @@ export function LifeSakura() {
       p.ph = Math.random() * Math.PI * 2;
       p.c = BLOOM_HI - 2 + ((Math.random() * 3) | 0);
       p.a = 1; p.wait = 0; p.rest = 0;
+      const pond = pondBus.get()?.rect();
+      p.carry = !!pond && pond.top < window.innerHeight && pond.bottom > 0 && Math.random() < 0.5;
     };
 
     const draw = () => {
@@ -276,6 +276,17 @@ export function LifeSakura() {
         ctx.fillRect(p.x | 0, p.y | 0, flip ? 2 : 1, flip ? 1 : 2);
       }
       ctx.globalAlpha = 1;
+    };
+
+    // hand a petal to the pond once it drifts over the painted water
+    const landOnPond = (p: Petal) => {
+      const pond = pondBus.get();
+      const r = pond?.rect();
+      if (!pond || !r) return false;
+      const cx = p.x * P, cy = p.y * P + (window.innerHeight - bh * P);
+      if (cx < r.left + r.width * 0.09 || cx > r.right - r.width * 0.08) return false;
+      if (cy < r.top + r.height * 0.09 || cy > r.bottom - r.height * 0.09) return false;
+      return pond.catchPetal(cx, cy, p.vx * P * 60, p.vy * P * 60, p.c);
     };
 
     const update = (f: number) => {
@@ -305,8 +316,8 @@ export function LifeSakura() {
           if (p.a <= 0) p.wait = Math.random() * 240 + 1;
           continue;
         }
-        p.vy += (0.37 - p.vy) * 0.03 * f;
-        p.vx += (0.16 - p.vx) * 0.04 * f;
+        p.vy += ((p.carry ? 0.17 : 0.37) - p.vy) * 0.03 * f;
+        p.vx += ((p.carry ? 0.85 : 0.16) - p.vx) * 0.04 * f;
         const dx = p.x - mx, dy = p.y - my, d2 = dx * dx + dy * dy;
         if (d2 < WIND_R * WIND_R) {
           const k = (1 - Math.sqrt(d2) / WIND_R) ** 2 * 0.05 * f;
@@ -316,6 +327,7 @@ export function LifeSakura() {
         if (v > MAX_PETAL_V) { p.vx *= MAX_PETAL_V / v; p.vy *= MAX_PETAL_V / v; }
         p.x += (p.vx + Math.sin(p.ph + t * 0.04) * 0.16) * f;
         p.y += p.vy * f;
+        if (p.carry && landOnPond(p)) { p.carry = false; p.wait = Math.random() * 200 + 1; continue; }
         if (p.y >= bh - 1) { p.y = bh - 1; p.rest = 1; }
         else if (p.x > bw + 2 || p.x < -3 || p.y < -40) p.wait = Math.random() * 120 + 1;
       }
@@ -348,7 +360,7 @@ export function LifeSakura() {
       ({ grid, canopy, box } = buildTree(bw, bh, W, Math.floor((gutter - W) / 2)));
       paintLayer();
       const count = Math.max(35, Math.min(90, W));
-      petals = Array.from({ length: count }, () => ({ x: 0, y: 0, vx: 0, vy: 0, ph: 0, c: BLOOM_HI, a: 1, wait: 1 + Math.random() * 400, rest: 0 }));
+      petals = Array.from({ length: count }, () => ({ x: 0, y: 0, vx: 0, vy: 0, ph: 0, c: BLOOM_HI, a: 1, wait: 1 + Math.random() * 400, rest: 0, carry: false }));
       active = true;
       draw();
       start();
