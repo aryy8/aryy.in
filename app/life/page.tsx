@@ -3,7 +3,7 @@ import Link from "next/link"
 import { DM_Serif_Display, Newsreader } from "next/font/google"
 import { FadeIn, Photo, PhotoSlides } from "@/components/life-photo"
 import { LifeSakura } from "@/components/life-sakura"
-import { LifeKoiPond } from "@/components/life-koi-pond"
+// import { LifeKoiPond } from "@/components/life-koi-pond"
 
 const display = DM_Serif_Display({ subsets: ["latin"], weight: ["400"] })
 const body = Newsreader({ subsets: ["latin"], style: ["normal", "italic"] })
@@ -107,7 +107,7 @@ export default function LifePage() {
               </p>
               <p className="life-end" aria-hidden="true">*****</p>
               <p className="life-home"><Link className="life-link" href="/">Home</Link></p>
-              <LifeKoiPond />
+              {/* <LifeKoiPond /> */}
             </article>
           </FadeIn>
         </main>
