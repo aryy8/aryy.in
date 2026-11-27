@@ -63,7 +63,7 @@ export function stepPetals(list: PondPetal[], dt: number, t: number, hooks: Peta
     const p = list[i];
     if (p.air > 0) {
       p.air -= dt;
-      p.vx *= 1 - dt * 0.8;
+      p.vx *= 1 - dt * 0.4;
       p.vy += (40 - p.vy) * dt * 0.8;
       p.x += p.vx * dt; p.y += p.vy * dt;
       p.ph += dt * 4;
@@ -71,6 +71,8 @@ export function stepPetals(list: PondPetal[], dt: number, t: number, hooks: Peta
         if (!inPaper(p.x, p.y)) { list.splice(i, 1); continue; }
         const wc = waterClear(p.x, p.y);
         p.onPad = wc < 0;
+        // a petal on a lily pad dries out sooner, so they never pile up there
+        if (p.onPad) p.life = p.age + 6 + Math.random() * 6;
         p.air = 0; p.vx *= 0.2; p.vy *= 0.2;
         if (!p.onPad && hooks) {
           hooks.drop(p.x / PIECE_W, p.y / PIECE_H, 0.06);

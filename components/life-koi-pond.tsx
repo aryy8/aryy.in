@@ -132,7 +132,7 @@ export function LifeKoiPond() {
             if (!petalsMod || reducedMotion) return false;
             const r = host.getBoundingClientRect();
             const k = PIECE_W / r.width;
-            const p = petalsMod.makePetal((cx - r.left) * k, (cy - r.top) * k, vx * k, vy * k, 0.5 + Math.random() * 0.9);
+            const p = petalsMod.makePetal((cx - r.left) * k, (cy - r.top) * k, vx * k, vy * k, 1.4 + Math.random() * 1.2);
             p.shade = shade;
             petalsMod.addPetal(petals, p);
             lastCatch = clock;
