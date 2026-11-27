@@ -317,3 +317,8 @@ html:not(.dark) .life-px:hover .life-px-text { text-decoration-color: #1d4ed8; }
 
 @view-transition { navigation: auto; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
+
+/* Koi pond from art.aryy.in at the end of /life */
+.life-koi { position: relative; width: 100%; aspect-ratio: 4 / 3; margin: 2.5rem 0 0; }
+.life-koi-surface { position: absolute; inset: 0; cursor: crosshair; touch-action: pan-y; }
+.life-koi-surface canvas { display: block; width: 100%; height: 100%; }

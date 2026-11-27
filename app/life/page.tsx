@@ -3,6 +3,7 @@ import Link from "next/link"
 import { DM_Serif_Display, Newsreader } from "next/font/google"
 import { FadeIn, Photo, PhotoSlides } from "@/components/life-photo"
 import { LifeSakura } from "@/components/life-sakura"
+import { LifeKoiPond } from "@/components/life-koi-pond"
 
 const display = DM_Serif_Display({ subsets: ["latin"], weight: ["400"] })
 const body = Newsreader({ subsets: ["latin"], style: ["normal", "italic"] })
@@ -104,6 +105,7 @@ export default function LifePage() {
                 newest one. I'm most active on{" "}
                 <a className="life-xlink" href="https://x.com/aryyann8" target="_blank" rel="noopener noreferrer" aria-label="Aryan on X"><svg className="life-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>, sharing what I build as I go. From a Class 10 result sheet to shipping things people use, the story is still being written.
               </p>
+              <LifeKoiPond />
               <p className="life-end" aria-hidden="true">*****</p>
               <p className="life-home"><Link className="life-link" href="/">Home</Link></p>
             </article>
