@@ -266,6 +266,7 @@ export function LifeSakura() {
     };
 
     const draw = () => {
+      if (!bw || !bh) return;
       ctx.clearRect(0, 0, bw, bh);
       ctx.drawImage(layer, 0, 0);
       for (const p of petals) {
