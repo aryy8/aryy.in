@@ -15,12 +15,23 @@ type CompanyExperience = {
 
 const EXPERIENCES: CompanyExperience[] = [
   {
+    company: "Geofleet.ai",
+    logo: "/geofleet.webp",
+    bgWhite: true,
+    roles: [
+      {
+        title: "Product Intern",
+        timeline: "Dec 2026 - Present",
+      },
+    ],
+  },
+  {
     company: "Sylus AI",
     logo: "/sylusai.webp",
     roles: [
       {
         title: "AI Product Lead",
-        timeline: "Nov 2026 - Present",
+        timeline: "Nov - Dec 2026",
       },
       {
         title: "AI Engineer",
@@ -75,7 +86,7 @@ const EXPERIENCES: CompanyExperience[] = [
     roles: [
       {
         title: "Research Intern",
-        timeline: "Jan 2025 - Present",
+        timeline: "Jan 2025 - Jan 2026",
       },
     ],
   },

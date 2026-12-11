@@ -87,6 +87,9 @@ export default function Portfolio() {
 
                     {/* Top Action Row: Logo Badges */}
                     <div className="flex items-center gap-1 sm:gap-2 flex-wrap pb-1 justify-end shrink-0 max-w-[200px] sm:max-w-none">
+                      <div className="size-6 sm:size-9 rounded-full overflow-hidden isolate [transform:translateZ(0)] bg-white dark:bg-background/90 border border-border/60 p-0.5 sm:p-1 shadow-2xs transition-transform duration-200 hover:scale-110" title="Geofleet.ai">
+                        <img src="/geofleet.webp" width={36} height={36} loading="lazy" decoding="async" alt="Geofleet.ai" className="w-full h-full object-contain rounded-full" />
+                      </div>
                       <div className="size-6 sm:size-9 rounded-full overflow-hidden isolate [transform:translateZ(0)] bg-white dark:bg-background/90 border border-border/60 p-0.5 sm:p-1 shadow-2xs transition-transform duration-200 hover:scale-110" title="Sylus AI">
                         <img src="/sylusai.webp" width={36} height={36} loading="lazy" decoding="async" alt="Sylus AI" className="w-full h-full object-contain rounded-full" />
                       </div>
@@ -131,7 +134,7 @@ export default function Portfolio() {
                       Applied AI × Research
                     </p>
                     <p className="text-sm text-muted-foreground leading-relaxed">
-                      AI Product Lead @ Sylus AI <span className="text-muted-foreground/50">·</span> Amazon MLSS'26 <span className="text-muted-foreground/50">·</span> CPP-2 @ HPE
+                      Product Intern @ Geofleet.ai <span className="text-muted-foreground/50">·</span> Amazon MLSS'26 <span className="text-muted-foreground/50">·</span> CPP-2 @ HPE
                     </p>
 
                     {/* Location & Email Meta */}
