@@ -134,10 +134,10 @@ export default function Portfolio() {
                     </div>
 
                     <p className="text-sm text-muted-foreground leading-relaxed">
-                      20 <span className="text-muted-foreground/50">|</span> product @{" "}
-                      <a href="https://geofleet.ai" target="_blank" rel="noopener noreferrer" className="text-sky-500 hover:underline underline-offset-4">geofleet.ai</a>{" "}
-                      <span className="text-muted-foreground/50">|</span> prev ai @{" "}
-                      <a href="https://sylusai.com" target="_blank" rel="noopener noreferrer" className="text-sky-500 hover:underline underline-offset-4">sylusai.com</a>{" "}
+                      20 <span className="text-muted-foreground/50">|</span> product{" "}
+                      <a href="https://geofleet.ai" target="_blank" rel="noopener noreferrer" className="text-sky-500 hover:underline underline-offset-4">@geofleet.ai</a>{" "}
+                      <span className="text-muted-foreground/50">|</span> prev ai{" "}
+                      <a href="https://sylusai.com" target="_blank" rel="noopener noreferrer" className="text-sky-500 hover:underline underline-offset-4">@sylusai.com</a>{" "}
                       <span className="text-muted-foreground/50">|</span> research{" "}
                       <a href="https://www.hpe.com" target="_blank" rel="noopener noreferrer" className="text-sky-500 hover:underline underline-offset-4">@hpe</a>
                     </p>
