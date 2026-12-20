@@ -67,38 +67,6 @@ export function SnoopyAsciiPond() {
       prevY: -1000,
     }
 
-    // Web Audio gentle bloop synthesis
-    let audioCtx: AudioContext | null = null
-    const playBloop = (freq = 440) => {
-      try {
-        if (!audioCtx) {
-          const AudioContextClass =
-            window.AudioContext ||
-            (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
-          if (AudioContextClass) audioCtx = new AudioContextClass()
-        }
-        if (audioCtx && audioCtx.state === "suspended") {
-          audioCtx.resume()
-        }
-        if (audioCtx && audioCtx.state === "running") {
-          const osc = audioCtx.createOscillator()
-          const gain = audioCtx.createGain()
-          osc.type = "sine"
-          const now = audioCtx.currentTime
-          osc.frequency.setValueAtTime(freq, now)
-          osc.frequency.exponentialRampToValueAtTime(freq * 1.5, now + 0.08)
-          gain.gain.setValueAtTime(0.035, now)
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12)
-          osc.connect(gain)
-          gain.connect(audioCtx.destination)
-          osc.start(now)
-          osc.stop(now + 0.13)
-        }
-      } catch {
-        // Audio is optional enhancement
-      }
-    }
-
     // Drop wave disturbance
     const dropRipple = (px: number, py: number, strength: number, radius = 2) => {
       const gx = Math.floor(px / cellW)
@@ -154,7 +122,6 @@ export function SnoopyAsciiPond() {
 
     const handlePointerDown = (e: PointerEvent) => {
       dropRipple(e.clientX, e.clientY, 2.6, 3.8)
-      playBloop(360 + Math.random() * 140)
     }
 
     const handlePointerLeave = () => {
@@ -268,9 +235,6 @@ export function SnoopyAsciiPond() {
       window.removeEventListener("pointermove", handlePointerMove)
       window.removeEventListener("pointerdown", handlePointerDown)
       document.documentElement.removeEventListener("pointerleave", handlePointerLeave)
-      if (audioCtx) {
-        audioCtx.close().catch(() => {})
-      }
     }
   }, [])
 
