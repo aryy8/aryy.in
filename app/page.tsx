@@ -159,8 +159,53 @@ export default function Portfolio() {
               <section id="about" className="mb-12 scroll-mt-20 snap-section">
                 <div className="flex items-center gap-4 mb-5">
                   <SectionHeader className="flex-1 mb-0">About Me</SectionHeader>
-                  <Link href="/life" className={`life-px ${lifeSerif.className}`} aria-label="Life">
-                  <span className="life-px-text">Life</span>
+                  <Link
+                    href="/life"
+                    aria-label="Life"
+                    title="Life"
+                    className="group relative inline-flex items-center justify-center p-1 text-foreground transition-transform duration-300 hover:translate-x-0.5 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-4"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      className="size-6 rotate-45 block"
+                      aria-hidden
+                    >
+                      <defs>
+                        <pattern
+                          id="life-pix-pattern"
+                          width="12"
+                          height="12"
+                          patternUnits="userSpaceOnUse"
+                        >
+                          <animateTransform
+                            attributeName="patternTransform"
+                            type="translate"
+                            from="0 0"
+                            to="12 0"
+                            dur="2s"
+                            repeatCount="indefinite"
+                          />
+                          <rect x="0" y="0" width="4" height="4" fill="#0ea5e9" />
+                          <rect x="4" y="0" width="4" height="4" fill="#2563eb" />
+                          <rect x="8" y="0" width="4" height="4" fill="#38bdf8" />
+                          <rect x="0" y="4" width="4" height="4" fill="#38bdf8" />
+                          <rect x="4" y="4" width="4" height="4" fill="#7dd3fc" />
+                          <rect x="8" y="4" width="4" height="4" fill="#0284c7" />
+                          <rect x="0" y="8" width="4" height="4" fill="#2563eb" />
+                          <rect x="4" y="8" width="4" height="4" fill="#bae6fd" />
+                          <rect x="8" y="8" width="4" height="4" fill="#1d4ed8" />
+                        </pattern>
+                      </defs>
+                      <path
+                        d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"
+                        className="fill-foreground transition-opacity duration-300 group-hover:opacity-0"
+                      />
+                      <path
+                        d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"
+                        fill="url(#life-pix-pattern)"
+                        className="opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                      />
+                    </svg>
                   </Link>
                 </div>
                 <div className="space-y-5 text-muted-foreground leading-relaxed text-base">
