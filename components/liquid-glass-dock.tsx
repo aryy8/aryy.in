@@ -1,6 +1,8 @@
 "use client"
 
 import { useState, useEffect, useRef } from "react"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { useTheme } from "next-themes"
 import { FileText, Github, Linkedin } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -14,6 +16,7 @@ export function LiquidGlassDock({ onToggleAgentic, isAgenticMode }: LiquidGlassD
   const [mounted, setMounted] = useState(false)
   const [isHovered, setIsHovered] = useState(false)
   const { theme, setTheme } = useTheme()
+  const pathname = usePathname()
   const dockRef = useRef<HTMLElement>(null)
   const leaveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -180,12 +183,17 @@ export function LiquidGlassDock({ onToggleAgentic, isAgenticMode }: LiquidGlassD
               </div>
             </button>
 
-            {/* Profile Icon (Scrolls to top) */}
-            <button
-              type="button"
-              onClick={scrollToTop}
+            {/* Profile Icon (Goes home, or scrolls to top on home) */}
+            <Link
+              href="/"
+              onClick={(e) => {
+                if (pathname === "/") {
+                  e.preventDefault()
+                  scrollToTop()
+                }
+              }}
               className="relative flex items-center justify-center ml-0.5 cursor-pointer active:scale-95 transition-all duration-300 ease-out shrink-0"
-              aria-label="Aryan Rastogi Profile"
+              aria-label="Go to aryy.in home"
             >
               <div className="size-7 sm:size-7.5 rounded-full border border-foreground/25 dark:border-white/30 overflow-hidden shrink-0 shadow-2xs ring-1 ring-foreground/10 dark:ring-white/15 hover:ring-foreground/40 transition-all duration-300">
                 <img
@@ -196,7 +204,7 @@ export function LiquidGlassDock({ onToggleAgentic, isAgenticMode }: LiquidGlassD
                   className="w-full h-full object-cover object-center"
                 />
               </div>
-            </button>
+            </Link>
           </div>
         </div>
       </div>
