@@ -2,7 +2,19 @@
 
 import { useEffect, useRef, useState } from "react"
 
-const SHUSH_WORDS = ["quiet", "quiet", "quiet,", "let", "it", "cook!"]
+// Shush speech comes in as two separate chat bubbles:
+// "quiet, quiet, quiet," then (next message) "let it cook!"
+const SHUSH_MESSAGES = [
+  { words: ["quiet,", "quiet,", "quiet,"], start: 0 },
+  { words: ["let it", "cook!"], start: 1400 },
+]
+const WORD_GAP = 380
+const SHUSH_HOLD = 1300
+// Flattened word-by-word timeline: which message, which word, and when it lands
+const SHUSH_STEPS = SHUSH_MESSAGES.flatMap((msg, msgIdx) =>
+  msg.words.map((_, wordIdx) => ({ msgIdx, wordIdx, at: msg.start + wordIdx * WORD_GAP }))
+)
+const SHUSH_LAST_AT = SHUSH_STEPS[SHUSH_STEPS.length - 1].at
 
 export function PixelAryan() {
   const wrapRef = useRef<HTMLSpanElement>(null)
@@ -148,17 +160,17 @@ export function PixelAryan() {
     shushTimersRef.current = []
     if (swarmTimerRef.current) clearTimeout(swarmTimerRef.current)
 
-    SHUSH_WORDS.forEach((_, idx) => {
+    SHUSH_STEPS.forEach((step, idx) => {
       const t = setTimeout(() => {
         setShushWordIdx(idx)
-      }, idx * 360)
+      }, step.at)
       shushTimersRef.current.push(t)
     })
 
     const endTimer = setTimeout(() => {
       setShushWordIdx(null)
       setSwarming(false)
-    }, SHUSH_WORDS.length * 360 + 700)
+    }, SHUSH_LAST_AT + SHUSH_HOLD)
     shushTimersRef.current.push(endTimer)
   }
 
@@ -217,16 +229,34 @@ export function PixelAryan() {
         }`}
       >
         {isShushing ? (
-          <span
-            key={shushWordIdx}
-            className={`inline-block animate-[pixel-pop_0.28s_ease-out] ${
-              shushWordIdx === SHUSH_WORDS.length - 1
-                ? "text-amber-400 font-bold"
-                : "text-foreground"
-            }`}
-          >
-            {SHUSH_WORDS[shushWordIdx!]}
-          </span>
+          (() => {
+            const step = SHUSH_STEPS[shushWordIdx!]
+            const msgIdx = step.msgIdx
+            const words = SHUSH_MESSAGES[msgIdx].words
+            const isCookMsg = msgIdx === SHUSH_MESSAGES.length - 1
+            return (
+              // keyed by message so each new bubble re-animates in from scratch
+              <span key={msgIdx} className="inline-flex gap-[0.4em]">
+                {words.slice(0, step.wordIdx + 1).map((word, i) => {
+                  const isCook = isCookMsg && i === words.length - 1
+                  return (
+                    <span
+                      key={i}
+                      className={`inline-block ${
+                        isCook
+                          ? "text-amber-400 font-bold animate-[pixel-slam_0.45s_ease-out]"
+                          : isCookMsg
+                            ? "text-amber-300/90 font-semibold animate-[pixel-pop_0.26s_ease-out]"
+                            : "text-foreground animate-[pixel-pop_0.26s_ease-out]"
+                      }`}
+                    >
+                      {word}
+                    </span>
+                  )
+                })}
+              </span>
+            )
+          })()
         ) : swarming ? (
           <span className="text-sky-400">mega-swarming!</span>
         ) : heartActive ? (
@@ -397,15 +427,15 @@ export function PixelAryan() {
           {/* Finger on lips ("shh") when clicked during mega-swarming */}
           {isShushing && (
             <g>
-              {/* Forearm & hand raised to mouth */}
-              <rect x="13" y="18" width="3" height="2" fill="#F2B88D" />
-              <rect x="13" y="17" width="3" height="1" fill="#181412" />
-              <rect x="16" y="18" width="1" height="2" fill="#181412" />
-              {/* Vertical index finger pressed gently on lips */}
-              <rect x="11" y="14" width="2" height="4" fill="#F7C7A3" />
-              <rect x="10" y="14" width="1" height="4" fill="#181412" />
-              <rect x="13" y="14" width="1" height="3" fill="#181412" />
-              <rect x="11" y="13" width="2" height="1" fill="#181412" />
+              {/* Small fist tucked under the chin */}
+              <rect x="11" y="18" width="3" height="2" fill="#F2B88D" />
+              <rect x="13" y="19" width="1" height="1" fill="#E39D6F" />
+              <rect x="10" y="18" width="1" height="2" fill="#181412" />
+              <rect x="14" y="18" width="1" height="2" fill="#181412" />
+              {/* Slim 1px index finger resting on the lips */}
+              <rect x="11" y="15" width="1" height="3" fill="#F7C7A3" />
+              <rect x="12" y="15" width="1" height="3" fill="#E39D6F" />
+              <rect x="11" y="15" width="1" height="1" fill="#FFE4CF" />
             </g>
           )}
         </g>

@@ -30,10 +30,6 @@ const EXPERIENCES: CompanyExperience[] = [
     logo: "/sylusai.webp",
     roles: [
       {
-        title: "AI Product Lead",
-        timeline: "Nov - Dec 2026",
-      },
-      {
         title: "AI Engineer",
         timeline: "Apr - Sep 2026",
       },

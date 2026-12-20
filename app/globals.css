@@ -395,6 +395,24 @@ html:not(.dark) .life-px:hover .life-px-plane, html:not(.dark) .life-px:focus-vi
   animation: pixel-blink 4.2s ease-in-out infinite;
 }
 
+@keyframes pixel-slam {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px) scale(1.8) rotate(-8deg);
+  }
+  45% {
+    opacity: 1;
+    transform: translateY(1px) scale(0.9) rotate(4deg);
+  }
+  70% {
+    transform: translateY(-1px) scale(1.12) rotate(-3deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+}
+
 @keyframes pixel-pop {
   0% {
     opacity: 0;

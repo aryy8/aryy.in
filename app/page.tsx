@@ -121,8 +121,11 @@ export default function Portfolio() {
                   <div className="w-full space-y-3">
                     {/* Name & Blue Tick */}
                     <div className="flex items-center gap-2.5 flex-wrap">
-                      <h1 className="text-[2rem] leading-none sm:text-5xl font-serif text-foreground tracking-tight" style={{ fontFamily: "'Georgia', serif" }}>
-                        Aryan Rastogi
+                      <h1
+                        className="text-[2rem] leading-none sm:text-5xl font-semibold text-foreground tracking-tight"
+                        style={{ fontFamily: "TwitterChirp, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" }}
+                      >
+                        aryan rastogi
                       </h1>
                       <div className="relative flex items-center justify-center shrink-0">
                         <div className="absolute inset-0 bg-white rounded-full scale-75 dark:hidden" />
@@ -130,12 +133,13 @@ export default function Portfolio() {
                       </div>
                     </div>
 
-                    {/* Clean Headline - Applied AI × Research on new line */}
-                    <p className="text-base sm:text-lg text-foreground font-medium leading-snug text-balance">
-                      Applied AI × Research
-                    </p>
                     <p className="text-sm text-muted-foreground leading-relaxed">
-                      Product Intern @ Geofleet.ai <span className="text-muted-foreground/50">·</span> Amazon MLSS'26 <span className="text-muted-foreground/50">·</span> CPP-2 @ HPE
+                      20 <span className="text-muted-foreground/50">|</span> product @{" "}
+                      <a href="https://geofleet.ai" target="_blank" rel="noopener noreferrer" className="text-sky-500 hover:underline underline-offset-4">geofleet.ai</a>{" "}
+                      <span className="text-muted-foreground/50">|</span> prev ai @{" "}
+                      <a href="https://sylusai.com" target="_blank" rel="noopener noreferrer" className="text-sky-500 hover:underline underline-offset-4">sylusai.com</a>{" "}
+                      <span className="text-muted-foreground/50">|</span> research{" "}
+                      <a href="https://www.hpe.com" target="_blank" rel="noopener noreferrer" className="text-sky-500 hover:underline underline-offset-4">@hpe</a>
                     </p>
 
                     {/* Location & Email Meta */}
