@@ -30,6 +30,7 @@ import { BlogList } from "@/components/blog-list"
 import { SnoopyAsciiPond } from "@/components/snoopy-ascii-pond"
 import { AsciiWaterFooter } from "@/components/ascii-water-footer"
 import { SectionDivider } from "@/components/section-divider"
+import { PixelAryan } from "@/components/pixel-aryan"
 
 export default function Portfolio() {
   const [isAgenticMode, setIsAgenticMode] = useState(false)
@@ -166,10 +167,10 @@ export default function Portfolio() {
 
 
                   <p>
-                    I am a computer science engineering student working on <span className="text-primary font-medium">machine learning</span>, <span className="text-primary font-medium">NLP</span>, and <span className="text-primary font-medium">applied AI systems</span>.
+                    Hi, I am Aryan <PixelAryan /> — a computer science engineering student working on <span className="text-primary font-medium">machine learning</span>, <span className="text-primary font-medium">NLP</span>, and <span className="text-primary font-medium">applied AI systems</span>.
                     {/* I run <a href="https://www.aryyandco.studio" target="_blank" rel="noopener noreferrer" className="text-accent-cold font-medium hover:underline">Aryy & Co</a>, a tech agency helping early-stage teams build and ship products. */}
                     {/* I create tech content at <a href="https://www.instagram.com/aryy.in_/" target="_blank" rel="noopener noreferrer" className="text-accent-cold font-medium hover:underline">@aryy.in_</a>. */}
-                    I craft effective prompts, build <span className="text-primary font-medium">clean frontends</span>, and work comfortably across <span className="text-primary font-medium">backend</span> systems.
+                    I build <span className="text-primary font-medium">clean frontends</span> and work comfortably across <span className="text-primary font-medium">backend</span> systems.
                   </p>
                   <p className="border-l-4 border-primary/30 pl-4 italic text-muted-foreground">
                     I train models to learn &amp; they teach me patience.
