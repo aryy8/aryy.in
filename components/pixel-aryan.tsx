@@ -74,29 +74,81 @@ const APPLE_PATH = APPLE_ROWS.flatMap((row, y) =>
   [...row.matchAll(/a+/g)].map((m) => `M${m.index} ${y}h${m[0].length}v1h-${m[0].length}z`)
 ).join("")
 
+const OUTLINE = "#1a1433"
+const SKIN = "#f8dcc4"
+const SKIN_SHADE = "#e4bc9f"
+const POLO = "#1f7058"
+const TRIM = "#f8fafc"
+
+type Run = { x: number; y: number; w: number; fill: string }
+
+/** Pixel shape from filled boxes [x0, y0, x1, y1, colour], with a one-pixel outline drawn around the whole shape. */
+function shape(...boxes: [number, number, number, number, string][]): Run[] {
+  const fills = new Map<string, string>()
+  for (const [x0, y0, x1, y1, fill] of boxes)
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) fills.set(`${x},${y}`, fill)
+  const cells = new Map(fills)
+  for (const key of fills.keys()) {
+    const [x, y] = key.split(",").map(Number)
+    for (const near of [`${x + 1},${y}`, `${x - 1},${y}`, `${x},${y + 1}`, `${x},${y - 1}`])
+      if (!cells.has(near)) cells.set(near, OUTLINE)
+  }
+  const sorted = [...cells]
+    .map(([key, fill]) => ({ x: Number(key.split(",")[0]), y: Number(key.split(",")[1]), w: 1, fill }))
+    .sort((a, b) => a.y - b.y || a.x - b.x)
+  const runs: Run[] = []
+  for (const cell of sorted) {
+    const last = runs[runs.length - 1]
+    if (last && last.y === cell.y && last.fill === cell.fill && last.x + last.w === cell.x) last.w++
+    else runs.push(cell)
+  }
+  return runs
+}
+
+// Resting pose: arms crossed, the same drawing as the favicon
+const CROSSED_ARMS = [
+  shape([5, 21, 6, 24, POLO], [5, 24, 6, 24, TRIM]),
+  shape([17, 21, 18, 24, POLO], [17, 24, 18, 24, TRIM]),
+  shape([5, 25, 6, 27, SKIN], [7, 26, 15, 27, SKIN], [7, 27, 15, 27, SKIN_SHADE]),
+  shape([17, 25, 18, 26, SKIN], [8, 24, 16, 25, SKIN], [10, 25, 16, 25, SKIN_SHADE], [6, 23, 8, 24, SKIN]),
+]
+const LEFT_ARM_DOWN = shape([5, 21, 6, 23, POLO], [5, 24, 6, 24, TRIM], [5, 25, 6, 28, SKIN], [6, 25, 6, 27, SKIN_SHADE])
+// Waving: two hand-drawn frames, since rotating square pixels makes ragged edges
+const WAVE_FRAMES = [
+  shape([17, 21, 18, 23, POLO], [19, 21, 19, 23, TRIM], [20, 18, 21, 22, SKIN], [20, 22, 21, 22, SKIN_SHADE], [20, 14, 22, 17, SKIN], [19, 16, 19, 16, SKIN], [21, 17, 22, 17, SKIN_SHADE]),
+  shape([17, 21, 18, 23, POLO], [19, 21, 19, 23, TRIM], [20, 20, 21, 22, SKIN], [20, 22, 21, 22, SKIN_SHADE], [21, 18, 22, 20, SKIN], [22, 14, 24, 17, SKIN], [21, 16, 21, 16, SKIN], [23, 17, 24, 17, SKIN_SHADE]),
+]
+// Laptop: arms come down beside the lid and the hands hold its edges
+const LAPTOP_ARMS = [
+  shape([4, 21, 5, 23, POLO], [4, 24, 5, 24, TRIM], [4, 25, 5, 26, SKIN]),
+  shape([18, 21, 19, 23, POLO], [18, 24, 19, 24, TRIM], [18, 25, 19, 26, SKIN]),
+]
+const LAPTOP_LEFT_HAND = shape([5, 26, 7, 27, SKIN])
+const LAPTOP_RIGHT_HAND = shape([16, 26, 18, 27, SKIN])
+
+function Pixels({ runs }: { runs: Run[] }) {
+  return runs.map((r) => <rect key={`${r.x}-${r.y}`} x={r.x} y={r.y} width={r.w} height={1} fill={r.fill} />)
+}
+
 export function PixelAryan() {
   const wrapRef = useRef<HTMLSpanElement>(null)
   const headRef = useRef<SVGGElement>(null)
   const eyesRef = useRef<SVGGElement>(null)
-  const leftArmRef = useRef<SVGGElement>(null)
-  const armRef = useRef<SVGGElement>(null)
+  const waveRefs = useRef<(SVGGElement | null)[]>([])
+  const leftHandRef = useRef<SVGGElement>(null)
+  const rightHandRef = useRef<SVGGElement>(null)
 
   const [hovered, setHovered] = useState(false)
   const [heartActive, setHeartActive] = useState(false)
   const [swarming, setSwarming] = useState(false)
   const [shushWordIdx, setShushWordIdx] = useState<number | null>(null)
 
-  const hoveredRef = useRef(false)
   const swarmingRef = useRef(false)
   const shushingRef = useRef(false)
   const clickTimesRef = useRef<number[]>([])
   const heartTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const swarmTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const shushTimersRef = useRef<ReturnType<typeof setTimeout>[]>([])
-
-  useEffect(() => {
-    hoveredRef.current = hovered
-  }, [hovered])
 
   useEffect(() => {
     swarmingRef.current = swarming
@@ -109,7 +161,6 @@ export function PixelAryan() {
   useEffect(() => {
     const target = { x: 0, y: 0 }
     const current = { x: 0, y: 0 }
-    let armLift = 0
     let swarmBlend = 0
     let wavePhase = 0
     let typePhase = 0
@@ -175,29 +226,21 @@ export function PixelAryan() {
         typePhase = 0
       }
 
-      // Left arm angles inward & types rapidly during mega-swarming
-      if (leftArmRef.current) {
-        const leftType = isShush ? 0 : Math.sin(typePhase) * 9 * swarmBlend
-        const leftAngle = -38 * swarmBlend + leftType
-        leftArmRef.current.style.transform = `rotate(${leftAngle.toFixed(2)}deg)`
+      // Hands tap on the laptop, one after the other
+      const tap = isShush ? 0 : 0.5 * swarmBlend
+      if (leftHandRef.current) {
+        leftHandRef.current.style.transform = `translate3d(0, ${(Math.sin(typePhase) * tap).toFixed(3)}px, 0)`
+      }
+      if (rightHandRef.current) {
+        rightHandRef.current.style.transform = `translate3d(0, ${(-Math.sin(typePhase) * tap).toFixed(3)}px, 0)`
       }
 
-      // Right arm: waves on hover (when not swarming), or types on MacBook when swarming
-      const targetLift = hoveredRef.current && !isSwarm && !isShush ? 1 : 0
-      armLift += (targetLift - armLift) * headEase
-      if (armLift > 0.01) {
-        wavePhase += dt * 7.5
-      } else {
-        wavePhase = 0
-      }
-
-      if (armRef.current) {
-        const waveAngle = (-132 + Math.sin(wavePhase) * 16) * armLift
-        const rightType = Math.cos(typePhase + 0.8) * 9 * swarmBlend
-        const swarmAngle = 38 * swarmBlend + rightType
-        const finalAngle = waveAngle * (1 - swarmBlend) + swarmAngle
-        armRef.current.style.transform = `rotate(${finalAngle.toFixed(2)}deg)`
-      }
+      // Waving flips between the two frames
+      wavePhase += dt * 7.5
+      const waveFrame = Math.sin(wavePhase) > 0 ? 0 : 1
+      waveRefs.current.forEach((g, i) => {
+        if (g) g.style.visibility = i === waveFrame ? "visible" : "hidden"
+      })
 
       raf = requestAnimationFrame(tick)
     }
@@ -262,6 +305,7 @@ export function PixelAryan() {
   }
 
   const isShushing = shushWordIdx !== null
+  const isWaving = (hovered || heartActive) && !swarming && !isShushing
   const showBubble = hovered || heartActive || swarming || isShushing
 
   return (
@@ -325,67 +369,46 @@ export function PixelAryan() {
         )}
       </span>
 
-      {/* Crisp 24x39 Pixel-Art SVG — feet planted on the bottom edge, zero floating */}
+      {/* Crisp 24x40 Pixel-Art SVG — feet planted on the bottom edge, zero floating */}
       <svg
-        viewBox="0 0 24 39"
+        viewBox="0 0 24 40"
         shapeRendering="crispEdges"
         className="h-12 sm:h-[52px] w-auto block overflow-visible"
         aria-hidden
       >
         <g transform="translate(0 2)">
-        {/* === LEGS & WHITE SNEAKERS (planted on baseline, never float) === */}
-        <rect x="8" y="27" width="3" height="7" fill="#3B6EA5" />
-        <rect x="13" y="27" width="3" height="7" fill="#3B6EA5" />
-        <rect x="8" y="27" width="1" height="7" fill="#2B527E" />
-        <rect x="15" y="27" width="1" height="7" fill="#2B527E" />
-        <rect x="7" y="27" width="1" height="7" fill="#1a1433" />
-        <rect x="11" y="28" width="2" height="6" fill="#1a1433" />
-        <rect x="16" y="27" width="1" height="7" fill="#1a1433" />
+        {/* === JEANS & WHITE SNEAKERS (planted on baseline, never float) === */}
+        <rect x="7" y="29" width="10" height="6" fill="#1a1433" />
+        <rect x="8" y="30" width="3" height="5" fill="#3B6EA5" />
+        <rect x="13" y="30" width="3" height="5" fill="#3B6EA5" />
+        <rect x="8" y="30" width="1" height="5" fill="#2B527E" />
+        <rect x="15" y="30" width="1" height="5" fill="#2B527E" />
+        <rect x="10" y="30" width="1" height="3" fill="#5588BF" />
+        <rect x="13" y="30" width="1" height="3" fill="#5588BF" />
+        <rect x="8" y="34" width="3" height="1" fill="#6E9CCB" />
+        <rect x="13" y="34" width="3" height="1" fill="#6E9CCB" />
 
-        <rect x="7" y="34" width="4" height="2" fill="#F8FAFC" />
-        <rect x="13" y="34" width="4" height="2" fill="#F8FAFC" />
-        <rect x="7" y="35" width="4" height="1" fill="#CBD5E1" />
-        <rect x="13" y="35" width="4" height="1" fill="#CBD5E1" />
-        <rect x="6" y="34" width="1" height="2" fill="#1a1433" />
-        <rect x="7" y="36" width="4" height="1" fill="#1a1433" />
-        <rect x="11" y="34" width="1" height="2" fill="#1a1433" />
-        <rect x="12" y="34" width="1" height="2" fill="#1a1433" />
-        <rect x="13" y="36" width="4" height="1" fill="#1a1433" />
-        <rect x="17" y="34" width="1" height="2" fill="#1a1433" />
+        <rect x="6" y="35" width="12" height="2" fill="#1a1433" />
+        <rect x="7" y="37" width="4" height="1" fill="#1a1433" />
+        <rect x="13" y="37" width="4" height="1" fill="#1a1433" />
+        <rect x="7" y="35" width="4" height="2" fill="#F8FAFC" />
+        <rect x="13" y="35" width="4" height="2" fill="#F8FAFC" />
+        <rect x="7" y="36" width="4" height="1" fill="#CBD5E1" />
+        <rect x="13" y="36" width="4" height="1" fill="#CBD5E1" />
+        <rect x="9" y="35" width="1" height="1" fill="#1f7058" />
+        <rect x="14" y="35" width="1" height="1" fill="#1f7058" />
 
         {/* === TORSO: GREEN POLO WITH WHITE TRIM === */}
-        <rect x="8" y="19" width="8" height="8" fill="#1f7058" />
-        <rect x="8" y="25" width="8" height="2" fill="#1b564b" />
+        <rect x="7" y="19" width="10" height="10" fill="#1a1433" />
+        <rect x="8" y="19" width="8" height="10" fill="#1f7058" />
+        <rect x="8" y="28" width="8" height="1" fill="#1b564b" />
+        <rect x="8" y="22" width="1" height="6" fill="#1b564b" />
+        <rect x="15" y="22" width="1" height="6" fill="#1b564b" />
         <rect x="11" y="19" width="2" height="1" fill="#e4bc9f" />
         <rect x="9" y="19" width="1" height="2" fill="#F8FAFC" />
         <rect x="14" y="19" width="1" height="2" fill="#F8FAFC" />
         <rect x="11" y="20" width="2" height="3" fill="#F8FAFC" />
         <rect x="11" y="20" width="1" height="2" fill="#1b564b" />
-        <rect x="7" y="19" width="1" height="8" fill="#1a1433" />
-        <rect x="16" y="19" width="1" height="8" fill="#1a1433" />
-        <rect x="8" y="27" width="8" height="1" fill="#1a1433" />
-
-        {/* === LEFT ARM === */}
-        <g ref={leftArmRef} style={{ transformOrigin: "7px 20px" }}>
-          <rect x="5" y="19" width="2" height="3" fill="#1f7058" />
-          <rect x="5" y="22" width="2" height="1" fill="#F8FAFC" />
-          <rect x="5" y="23" width="2" height="3" fill="#f8dcc4" />
-          <rect x="4" y="20" width="1" height="6" fill="#1a1433" />
-          <rect x="5" y="19" width="2" height="1" fill="#1a1433" />
-          <rect x="5" y="26" width="2" height="1" fill="#1a1433" />
-        </g>
-
-        {/* === RIGHT ARM (hidden when shushing so finger-on-lips pose takes over cleanly) === */}
-        {!isShushing && (
-          <g ref={armRef} style={{ transformOrigin: "17px 20px" }}>
-            <rect x="17" y="19" width="2" height="3" fill="#1f7058" />
-            <rect x="17" y="22" width="2" height="1" fill="#F8FAFC" />
-            <rect x="17" y="23" width="2" height="3" fill="#f8dcc4" />
-            <rect x="19" y="20" width="1" height="6" fill="#1a1433" />
-            <rect x="17" y="19" width="2" height="1" fill="#1a1433" />
-            <rect x="17" y="26" width="2" height="1" fill="#1a1433" />
-          </g>
-        )}
 
         {/* === OPEN SILVER MACBOOK (appears on 2-3 quick clicks) === */}
         {swarming && (
@@ -410,6 +433,39 @@ export function PixelAryan() {
         )}
 
         </g>
+
+        {/* === ARMS: crossed at rest, waving on hover, holding the laptop when swarming === */}
+        {swarming ? (
+          <>
+            <Pixels runs={LAPTOP_ARMS[0]} />
+            {!isShushing && <Pixels runs={LAPTOP_ARMS[1]} />}
+            <g ref={leftHandRef}>
+              <Pixels runs={LAPTOP_LEFT_HAND} />
+            </g>
+            {!isShushing && (
+              <g ref={rightHandRef}>
+                <Pixels runs={LAPTOP_RIGHT_HAND} />
+              </g>
+            )}
+          </>
+        ) : isWaving ? (
+          <>
+            <Pixels runs={LEFT_ARM_DOWN} />
+            {WAVE_FRAMES.map((runs, i) => (
+              <g
+                key={i}
+                ref={(g) => {
+                  waveRefs.current[i] = g
+                }}
+                style={{ visibility: i === 0 ? "visible" : "hidden" }}
+              >
+                <Pixels runs={runs} />
+              </g>
+            ))}
+          </>
+        ) : (
+          CROSSED_ARMS.map((runs, i) => <Pixels key={i} runs={runs} />)
+        )}
 
         {/* === HEAD, HAIR, GLASSES & CURSOR-TRACKING EYES === */}
         <g ref={headRef} style={{ transformOrigin: "12px 20px" }}>
