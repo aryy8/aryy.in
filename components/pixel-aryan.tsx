@@ -106,7 +106,16 @@ function shape(...boxes: [number, number, number, number, string][]): Run[] {
   return runs
 }
 
-// Resting pose: arms crossed. Only the outside is outlined; a soft skin line separates the two forearms.
+// Main resting pose: hands in the jeans pockets, elbows slightly out
+const POCKET_ARMS = [
+  shape([5, 21, 6, 23, POLO], [5, 24, 6, 24, TRIM], [4, 25, 5, 27, SKIN], [5, 28, 6, 28, SKIN], [6, 29, 7, 29, SKIN], [7, 30, 8, 31, SKIN], [5, 27, 5, 27, SKIN_SHADE], [6, 28, 6, 28, SKIN_SHADE]),
+  shape([17, 21, 18, 23, POLO], [17, 24, 18, 24, TRIM], [18, 25, 19, 27, SKIN], [17, 28, 18, 28, SKIN], [16, 29, 17, 29, SKIN], [15, 30, 16, 31, SKIN], [18, 27, 18, 27, SKIN_SHADE], [17, 28, 17, 28, SKIN_SHADE]),
+]
+// How long each resting pose is held
+const POCKETS_MS = 9000
+const CROSSED_MS = 4000
+
+// Now and then: arms crossed. Only the outside is outlined; a soft skin line separates the two forearms.
 const CROSSED_COLORS: Record<string, string> = {
   K: OUTLINE, G: POLO, D: "#1b564b", W: TRIM, S: SKIN, s: SKIN_SHADE, t: SKIN_LINE,
 }
@@ -156,6 +165,7 @@ export function PixelAryan() {
   const [hovered, setHovered] = useState(false)
   const [heartActive, setHeartActive] = useState(false)
   const [swarming, setSwarming] = useState(false)
+  const [armsCrossed, setArmsCrossed] = useState(false)
   const [shushWordIdx, setShushWordIdx] = useState<number | null>(null)
 
   const swarmingRef = useRef(false)
@@ -164,6 +174,11 @@ export function PixelAryan() {
   const heartTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const swarmTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const shushTimersRef = useRef<ReturnType<typeof setTimeout>[]>([])
+
+  useEffect(() => {
+    const t = setTimeout(() => setArmsCrossed((c) => !c), armsCrossed ? CROSSED_MS : POCKETS_MS)
+    return () => clearTimeout(t)
+  }, [armsCrossed])
 
   useEffect(() => {
     swarmingRef.current = swarming
@@ -426,7 +441,7 @@ export function PixelAryan() {
 
         </g>
 
-        {/* === ARMS: crossed at rest, waving on hover, typing behind the laptop when swarming === */}
+        {/* === ARMS: in pockets or crossed at rest, waving on hover, typing behind the laptop when swarming === */}
         {swarming ? (
           <>
             <g ref={leftArmRef}>
@@ -451,8 +466,19 @@ export function PixelAryan() {
               </g>
             ))}
           </>
-        ) : (
+        ) : armsCrossed ? (
           <Pixels runs={CROSSED_ARMS} />
+        ) : (
+          <>
+            {POCKET_ARMS.map((runs, i) => (
+              <Pixels key={i} runs={runs} />
+            ))}
+            {/* Pocket fronts cover the hands */}
+            <rect x="8" y="32" width="2" height="2" fill="#3B6EA5" />
+            <rect x="14" y="32" width="2" height="2" fill="#3B6EA5" />
+            <rect x="8" y="32" width="2" height="1" fill="#6E9CCB" />
+            <rect x="14" y="32" width="2" height="1" fill="#6E9CCB" />
+          </>
         )}
 
         {/* === OPEN SILVER MACBOOK (appears on 2-3 quick clicks) === */}
