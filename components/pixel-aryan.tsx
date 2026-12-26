@@ -25,35 +25,36 @@ const HEAD_COLORS: Record<string, string> = {
   d: "#1f182d", // hair edge
   e: "#f8dcc4", // skin
   g: "#e4bc9f", // skin shadow
-  h: "#cf9f83", // shadow under the chin
   i: "#efd0b8", // soft jaw shading
 }
-const HEAD_X = 5
-const HEAD_Y = 3
+const HEAD_X = 4
 const HEAD_ROWS = [
-  "...aaaaaaa...",
-  "..abbbbbbba..",
-  ".abbccbbbbba.",
-  "abbccbbbcbbba",
-  "abbbdbbccbbba",
-  "abbdedbdbbbba",
-  "abdeeededbbba",
-  "abeeeeeeedbba",
-  "abebbeeebbdba",
-  "ageeeeeeeeega",
-  "ageeeeeeeeega",
-  ".aeeeeeeeeea.",
-  ".aeeeeeeeeea.",
-  ".aeeeegeeeea.",
-  ".aieeeeeeeia.",
-  "..aieeeeeia..",
-  "...aiiiiia...",
-  "....hhhhh....",
+  "....aaaaaaa.....",
+  "...abbbbbbbaa...",
+  "..abbbccbbbbba..",
+  ".abbbccbbbbbbba.",
+  "abbbccbbbbcbbbba",
+  "abbbbbbbbccbbbba",
+  "abbbbbbbccbbbbba",
+  "abbbbdbbbbbbbbba",
+  "abbbdedbdbbbbbba",
+  "abbdeeededbdbbba",
+  ".abeeeeeeededba.",
+  ".adebbeeebbeeda.",
+  ".aeeeeeeeeeeeea.",
+  ".ageeeeeeeeeega.",
+  "..aeeeeeeeeeea..",
+  "..aeeeegeeeeea..",
+  "..aeeeeeeeeeea..",
+  "..aieeeeeeeeia..",
+  "...aieeeeeeia...",
+  "....aiiiiiia....",
+  "....agggggga....",
 ]
 const HEAD_RUNS = HEAD_ROWS.flatMap((row, y) =>
   [...row.matchAll(/([a-z])\1*/g)].map((m) => ({
     x: HEAD_X + m.index,
-    y: HEAD_Y + y,
+    y,
     w: m[0].length,
     fill: HEAD_COLORS[m[1]],
   }))
@@ -324,22 +325,14 @@ export function PixelAryan() {
         )}
       </span>
 
-      {/* Crisp 24x38 Pixel-Art SVG — feet planted on the bottom edge, zero floating */}
+      {/* Crisp 24x39 Pixel-Art SVG — feet planted on the bottom edge, zero floating */}
       <svg
-        viewBox="0 3 24 38"
+        viewBox="0 0 24 39"
         shapeRendering="crispEdges"
         className="h-12 sm:h-[52px] w-auto block overflow-visible"
         aria-hidden
       >
-        <g transform="translate(0 4)">
-        {/* === NECK (stays still while the head tilts) === */}
-        <rect x="10" y="15" width="4" height="3" fill="#e4bc9f" />
-        <rect x="10" y="18" width="4" height="1" fill="#f0cdb3" />
-        <rect x="9" y="15" width="1" height="4" fill="#1a1433" />
-        <rect x="14" y="15" width="1" height="4" fill="#1a1433" />
-        <rect x="8" y="18" width="1" height="1" fill="#1a1433" />
-        <rect x="15" y="18" width="1" height="1" fill="#1a1433" />
-
+        <g transform="translate(0 2)">
         {/* === LEGS & WHITE SNEAKERS (planted on baseline, never float) === */}
         <rect x="8" y="27" width="3" height="7" fill="#3B6EA5" />
         <rect x="13" y="27" width="3" height="7" fill="#3B6EA5" />
@@ -423,8 +416,6 @@ export function PixelAryan() {
         </g>
 
         {/* === HEAD, HAIR, GLASSES & CURSOR-TRACKING EYES === */}
-        {/* The face is an odd number of pixels wide, so half a pixel centres it on the neck */}
-        <g transform="translate(0.5 0)">
         <g ref={headRef} style={{ transformOrigin: "12px 20px" }}>
           {HEAD_RUNS.map((r) => (
             <rect key={`${r.x}-${r.y}`} x={r.x} y={r.y} width={r.w} height={1} fill={r.fill} />
@@ -461,7 +452,9 @@ export function PixelAryan() {
             <rect x="12" y="15" width="4" height="1" />
             <rect x="12" y="13" width="1" height="2" />
             <rect x="15" y="13" width="1" height="2" />
+            <rect x="6" y="13" width="1" height="1" />
             <rect x="11" y="13" width="1" height="1" />
+            <rect x="16" y="13" width="1" height="1" />
           </g>
           {swarming && (
             <g opacity="0.28">
@@ -484,7 +477,6 @@ export function PixelAryan() {
               <rect x="11" y="17" width="1" height="1" fill="#FFE4CF" />
             </g>
           )}
-        </g>
         </g>
       </svg>
     </span>
