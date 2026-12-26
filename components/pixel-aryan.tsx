@@ -16,7 +16,7 @@ const SHUSH_STEPS = SHUSH_MESSAGES.flatMap((msg, msgIdx) =>
 )
 const SHUSH_LAST_AT = SHUSH_STEPS[SHUSH_STEPS.length - 1].at
 
-// The head is copied pixel for pixel from the maker character on mint (mintdesign.site).
+// The head is based on the maker character on mint (mintdesign.site), with a slimmer face and a softer smile.
 // Lenses are left as skin here: the eyes and glasses are drawn on top so they can move and blink.
 const HEAD_COLORS: Record<string, string> = {
   a: "#1a1433", // outline
@@ -25,31 +25,31 @@ const HEAD_COLORS: Record<string, string> = {
   d: "#1f182d", // hair edge
   e: "#f8dcc4", // skin
   g: "#e4bc9f", // skin shadow
-  i: "#e5cbb6", // stubble
+  i: "#efd0b8", // soft jaw shading
 }
-const HEAD_X = 3
+const HEAD_X = 4
 const HEAD_ROWS = [
-  ".....aaaaaaa......",
-  "...aabbbbbbbaaa...",
-  "..abbbbccbbbbbba..",
-  ".abbbbccbbbbbbbba.",
-  "abbbbccbbbbcbbbbba",
-  "abbbbbbbbbccbbbbba",
-  "abbbbbbbbccbbbbbba",
-  "abbbbbdbbbbbbbbbba",
-  "abbbbdedbdbbbbbbba",
-  "abbbdeeededbdbbbba",
-  ".abdeeeeeeededbba.",
-  ".addebbeeebbeedda.",
-  ".aedeeeeeeeeeedea.",
-  ".ageeeeeeeeeeeega.",
-  ".aeeeeeeeeeeeegea.",
-  "..aieeeegeeeeeia..",
-  "..aiiieeeeeiiiia..",
-  "..aiiiiiiiiiiiia..",
-  "..aiiiiiiiiiiiia..",
-  "...aiiiiiiiiiia...",
-  "....aaggggggaa....",
+  "....aaaaaaa.....",
+  "...abbbbbbbaa...",
+  "..abbbccbbbbba..",
+  ".abbbccbbbbbbba.",
+  "abbbccbbbbcbbbba",
+  "abbbbbbbbccbbbba",
+  "abbbbbbbccbbbbba",
+  "abbbbdbbbbbbbbba",
+  "abbbdedbdbbbbbba",
+  "abbdeeededbdbbba",
+  ".abeeeeeeededba.",
+  ".adebbeeebbeeda.",
+  ".aeeeeeeeeeeeea.",
+  ".ageeeeeeeeeega.",
+  "..aeeeeeeeeeea..",
+  "..aeeeegeeeeea..",
+  "..aeeeeeeeeeea..",
+  "..aieeeeeeeeia..",
+  "...aieeeeeeia...",
+  "....aiiiiiia....",
+  "....agggggga....",
 ]
 const HEAD_RUNS = HEAD_ROWS.flatMap((row, y) =>
   [...row.matchAll(/([a-z])\1*/g)].map((m) => ({
@@ -403,18 +403,14 @@ export function PixelAryan() {
             <rect key={`${r.x}-${r.y}`} x={r.x} y={r.y} width={r.w} height={1} fill={r.fill} />
           ))}
 
-          {/* Small closed smile, a touch wider when he's happy */}
-          {hovered || heartActive || swarming ? (
+          {/* Small soft smile; happiness shows as a blush, not a wider mouth */}
+          <rect x="10" y="17" width="3" height="1" fill="#b9806c" />
+          <rect x="9" y="16" width="1" height="1" fill="#dcae97" />
+          <rect x="13" y="16" width="1" height="1" fill="#dcae97" />
+          {(hovered || heartActive || swarming) && (
             <>
-              <rect x="9" y="17" width="5" height="1" fill="#966d5c" />
-              <rect x="8" y="16" width="1" height="1" fill="#966d5c" />
-              <rect x="14" y="16" width="1" height="1" fill="#966d5c" />
-            </>
-          ) : (
-            <>
-              <rect x="10" y="17" width="3" height="1" fill="#966d5c" />
-              <rect x="9" y="16" width="1" height="1" fill="#966d5c" />
-              <rect x="13" y="16" width="1" height="1" fill="#966d5c" />
+              <rect x="7" y="16" width="1" height="1" fill="#f2b3a2" />
+              <rect x="15" y="16" width="1" height="1" fill="#f2b3a2" />
             </>
           )}
 
@@ -440,7 +436,7 @@ export function PixelAryan() {
             <rect x="15" y="13" width="1" height="2" />
             <rect x="6" y="13" width="1" height="1" />
             <rect x="11" y="13" width="1" height="1" />
-            <rect x="16" y="13" width="2" height="1" />
+            <rect x="16" y="13" width="1" height="1" />
           </g>
           {swarming && (
             <g opacity="0.28">
