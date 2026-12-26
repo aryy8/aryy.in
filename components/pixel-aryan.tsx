@@ -59,6 +59,20 @@ const HEAD_RUNS = HEAD_ROWS.flatMap((row, y) =>
   }))
 )
 
+const APPLE_ROWS = [
+  "....a..",
+  "...a...",
+  ".aa.aa.",
+  "aaaaaa.",
+  "aaaaa..",
+  "aaaaaa.",
+  "aaaaaaa",
+  ".aa.aa.",
+]
+const APPLE_RUNS = APPLE_ROWS.flatMap((row, y) =>
+  [...row.matchAll(/a+/g)].map((m) => ({ x: m.index, y, w: m[0].length }))
+)
+
 export function PixelAryan() {
   const wrapRef = useRef<HTMLSpanElement>(null)
   const headRef = useRef<SVGGElement>(null)
@@ -394,8 +408,12 @@ export function PixelAryan() {
             <rect x="17" y="20" width="1" height="6" fill="#1a1433" />
             <rect x="7" y="19" width="10" height="1" fill="#1a1433" />
             <rect x="7" y="26" width="10" height="1" fill="#1a1433" />
-            {/* Glowing pixel Apple logo on lid */}
-            <rect x="11" y="22" width="2" height="2" fill="#FFFFFF" />
+            {/* Apple logo on lid, drawn in half pixels so the leaf and bite are readable */}
+            <g transform="translate(10.25 21) scale(0.5)" fill="#334155" shapeRendering="geometricPrecision">
+              {APPLE_RUNS.map((r) => (
+                <rect key={`${r.x}-${r.y}`} x={r.x} y={r.y} width={r.w} height={1} />
+              ))}
+            </g>
             {/* MacBook base edge */}
             <rect x="6" y="26" width="12" height="1" fill="#94A3B8" />
             <rect x="6" y="27" width="12" height="1" fill="#1a1433" />
