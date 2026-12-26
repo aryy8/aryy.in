@@ -135,13 +135,11 @@ const WAVE_FRAMES = [
 ]
 const WAVE_RAISE = 0.11
 const WAVE_BEAT = 0.26
-// Laptop: arms come down beside the lid and the hands hold its edges
+// Laptop: the lid faces us, so the forearms go in behind it and the hands type out of sight
 const LAPTOP_ARMS = [
-  shape([4, 21, 5, 23, POLO], [4, 24, 5, 24, TRIM], [4, 25, 5, 26, SKIN]),
-  shape([18, 21, 19, 23, POLO], [18, 24, 19, 24, TRIM], [18, 25, 19, 26, SKIN]),
+  shape([4, 21, 5, 23, POLO], [4, 24, 5, 24, TRIM], [4, 25, 8, 26, SKIN], [5, 27, 8, 27, SKIN_SHADE]),
+  shape([18, 21, 19, 23, POLO], [18, 24, 19, 24, TRIM], [15, 25, 19, 26, SKIN], [15, 27, 18, 27, SKIN_SHADE]),
 ]
-const LAPTOP_LEFT_HAND = shape([5, 26, 7, 27, SKIN])
-const LAPTOP_RIGHT_HAND = shape([16, 26, 18, 27, SKIN])
 
 function Pixels({ runs }: { runs: Run[] }) {
   return runs.map((r) => <rect key={`${r.x}-${r.y}`} x={r.x} y={r.y} width={r.w} height={1} fill={r.fill} />)
@@ -152,8 +150,8 @@ export function PixelAryan() {
   const headRef = useRef<SVGGElement>(null)
   const eyesRef = useRef<SVGGElement>(null)
   const waveRefs = useRef<(SVGGElement | null)[]>([])
-  const leftHandRef = useRef<SVGGElement>(null)
-  const rightHandRef = useRef<SVGGElement>(null)
+  const leftArmRef = useRef<SVGGElement>(null)
+  const rightArmRef = useRef<SVGGElement>(null)
 
   const [hovered, setHovered] = useState(false)
   const [heartActive, setHeartActive] = useState(false)
@@ -242,13 +240,13 @@ export function PixelAryan() {
         typePhase = 0
       }
 
-      // Hands tap on the laptop, one after the other
-      const tap = isShush ? 0 : 0.5 * swarmBlend
-      if (leftHandRef.current) {
-        leftHandRef.current.style.transform = `translate3d(0, ${(Math.sin(typePhase) * tap).toFixed(3)}px, 0)`
+      // Arms bob as the hands type behind the lid
+      const tap = isShush ? 0 : 0.35 * swarmBlend
+      if (leftArmRef.current) {
+        leftArmRef.current.style.transform = `translate3d(0, ${(Math.sin(typePhase) * tap).toFixed(3)}px, 0)`
       }
-      if (rightHandRef.current) {
-        rightHandRef.current.style.transform = `translate3d(0, ${(-Math.sin(typePhase) * tap).toFixed(3)}px, 0)`
+      if (rightArmRef.current) {
+        rightArmRef.current.style.transform = `translate3d(0, ${(-Math.sin(typePhase) * tap).toFixed(3)}px, 0)`
       }
 
       // Raise the arm, then flip between the two waving frames
@@ -426,41 +424,17 @@ export function PixelAryan() {
         <rect x="11" y="20" width="2" height="3" fill="#F8FAFC" />
         <rect x="11" y="20" width="1" height="2" fill="#1b564b" />
 
-        {/* === OPEN SILVER MACBOOK (appears on 2-3 quick clicks) === */}
-        {swarming && (
-          <g>
-            {/* Aluminum lid */}
-            <rect x="7" y="20" width="10" height="6" fill="#CBD5E1" />
-            <rect x="7" y="20" width="10" height="1" fill="#E2E8F0" />
-            <rect x="7" y="25" width="10" height="1" fill="#94A3B8" />
-            {/* Lid outline */}
-            <rect x="6" y="20" width="1" height="7" fill="#1a1433" />
-            <rect x="17" y="20" width="1" height="7" fill="#1a1433" />
-            <rect x="7" y="19" width="10" height="1" fill="#1a1433" />
-            <rect x="7" y="26" width="10" height="1" fill="#1a1433" />
-            {/* Small Apple logo on lid: one path, so the tiny pixels join without seams */}
-            <path d={APPLE_PATH} transform="translate(10.74 21.56) scale(0.36)" fill="#334155" shapeRendering="geometricPrecision" />
-            {/* MacBook base edge */}
-            <rect x="7" y="26" width="10" height="1" fill="#94A3B8" />
-            <rect x="6" y="27" width="12" height="1" fill="#1a1433" />
-          </g>
-        )}
-
         </g>
 
-        {/* === ARMS: crossed at rest, waving on hover, holding the laptop when swarming === */}
+        {/* === ARMS: crossed at rest, waving on hover, typing behind the laptop when swarming === */}
         {swarming ? (
           <>
-            <Pixels runs={LAPTOP_ARMS[0]} />
-            <Pixels runs={LAPTOP_ARMS[1]} />
-            <g ref={leftHandRef}>
-              <Pixels runs={LAPTOP_LEFT_HAND} />
+            <g ref={leftArmRef}>
+              <Pixels runs={LAPTOP_ARMS[0]} />
             </g>
-            {!isShushing && (
-              <g ref={rightHandRef}>
-                <Pixels runs={LAPTOP_RIGHT_HAND} />
-              </g>
-            )}
+            <g ref={rightArmRef}>
+              <Pixels runs={LAPTOP_ARMS[1]} />
+            </g>
           </>
         ) : isWaving ? (
           <>
@@ -479,6 +453,26 @@ export function PixelAryan() {
           </>
         ) : (
           <Pixels runs={CROSSED_ARMS} />
+        )}
+
+        {/* === OPEN SILVER MACBOOK (appears on 2-3 quick clicks) === */}
+        {swarming && (
+          <g transform="translate(0 2)">
+            {/* Aluminum lid */}
+            <rect x="7" y="20" width="10" height="6" fill="#CBD5E1" />
+            <rect x="7" y="20" width="10" height="1" fill="#E2E8F0" />
+            <rect x="7" y="25" width="10" height="1" fill="#94A3B8" />
+            {/* Lid outline */}
+            <rect x="6" y="20" width="1" height="7" fill="#1a1433" />
+            <rect x="17" y="20" width="1" height="7" fill="#1a1433" />
+            <rect x="7" y="19" width="10" height="1" fill="#1a1433" />
+            <rect x="7" y="26" width="10" height="1" fill="#1a1433" />
+            {/* Small Apple logo on lid: one path, so the tiny pixels join without seams */}
+            <path d={APPLE_PATH} transform="translate(10.74 21.56) scale(0.36)" fill="#334155" shapeRendering="geometricPrecision" />
+            {/* MacBook base edge */}
+            <rect x="7" y="26" width="10" height="1" fill="#94A3B8" />
+            <rect x="6" y="27" width="12" height="1" fill="#1a1433" />
+          </g>
         )}
 
         {/* === HEAD, HAIR, GLASSES & CURSOR-TRACKING EYES === */}
