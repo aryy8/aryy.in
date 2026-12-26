@@ -28,17 +28,15 @@ const HEAD_COLORS: Record<string, string> = {
   i: "#efd0b8", // soft jaw shading
 }
 const HEAD_X = 4
+const HEAD_Y = 3
 const HEAD_ROWS = [
-  "....aaaaaaa.....",
-  "...abbbbbbbaa...",
-  "..abbbccbbbbba..",
-  ".abbbccbbbbbbba.",
-  "abbbccbbbbcbbbba",
-  "abbbbbbbbccbbbba",
-  "abbbbbbbccbbbbba",
-  "abbbbdbbbbbbbbba",
-  "abbbdedbdbbbbbba",
-  "abbdeeededbdbbba",
+  ".....aaaaaaa....",
+  "...aabbbbbbbaa..",
+  "..abbbccbbbbbba.",
+  ".abbccbbbbccbba.",
+  ".abbbbdbbccbbba.",
+  ".abbbdedbdbbbba.",
+  ".abbdeeededbdba.",
   ".abeeeeeeededba.",
   ".adebbeeebbeeda.",
   ".aeeeeeeeeeeeea.",
@@ -54,7 +52,7 @@ const HEAD_ROWS = [
 const HEAD_RUNS = HEAD_ROWS.flatMap((row, y) =>
   [...row.matchAll(/([a-z])\1*/g)].map((m) => ({
     x: HEAD_X + m.index,
-    y,
+    y: HEAD_Y + y,
     w: m[0].length,
     fill: HEAD_COLORS[m[1]],
   }))
@@ -106,48 +104,110 @@ function shape(...boxes: [number, number, number, number, string][]): Run[] {
   return runs
 }
 
-// Main resting pose: hands in the jeans pockets, elbows slightly out
-const POCKET_ARMS = [
-  shape([5, 21, 6, 23, POLO], [5, 24, 6, 24, TRIM], [4, 25, 5, 27, SKIN], [5, 28, 6, 28, SKIN], [6, 29, 7, 29, SKIN], [7, 30, 8, 31, SKIN], [5, 27, 5, 27, SKIN_SHADE], [6, 28, 6, 28, SKIN_SHADE]),
-  shape([17, 21, 18, 23, POLO], [17, 24, 18, 24, TRIM], [18, 25, 19, 27, SKIN], [17, 28, 18, 28, SKIN], [16, 29, 17, 29, SKIN], [15, 30, 16, 31, SKIN], [18, 27, 18, 27, SKIN_SHADE], [17, 28, 17, 28, SKIN_SHADE]),
-]
+const BODY_COLORS: Record<string, string> = {
+  K: OUTLINE, G: POLO, D: "#1b564b", W: TRIM, S: SKIN, s: SKIN_SHADE, t: SKIN_LINE,
+  J: "#3b6ea5", j: "#2b527e", h: "#5588bf", l: "#6e9ccb", c: "#cbd5e1",
+}
+/** Body rows are 16 pixels wide, starting at x = 4. */
+const bodyRuns = (rows: string[], top: number): Run[] =>
+  rows.flatMap((row, y) =>
+    [...row.matchAll(/([A-Za-z])\1*/g)].map((m) => ({ x: 4 + m.index, y: top + y, w: m[0].length, fill: BODY_COLORS[m[1]] }))
+  )
+
+// Sleeves share the shoulders with the torso, and arms are split from it by a dark green fold, not an outline
+const UPPER_BODY = {
+  pockets: bodyRuns([
+    "...KK......KK...",
+    "..KGGWssssWGGK..",
+    ".KGGGGWssWGGGGK.",
+    ".KGGGGGWWGGGGGK.",
+    ".KGGDGGDWGGDGGK.",
+    ".KWWDGGGGGGDWWK.",
+    ".KSSDGGGGGGDSSK.",
+    ".KSSDGGGGGGDSSK.",
+    ".KSSDGGGGGGDSSK.",
+    ".KSsDGGGGGGDsSK.",
+    ".KsSKDDDDDDKSsK.",
+    "..KSSKKKKKKSSK..",
+  ], 20),
+  crossed: bodyRuns([
+    "...KK......KK...",
+    "..KGGWssssWGGK..",
+    ".KGGGGWssWGGGGK.",
+    ".KGGGGGWWGGGGGK.",
+    ".KGGDGGDWGGDGGK.",
+    ".KWWtSSSGGGtWWK.",
+    ".KStSSSSSSSSSSK.",
+    ".KSSttSSSSSSSsK.",
+    ".KsSSSSttttSSsK.",
+    "..KDDDDDDDDDDK..",
+    "..KGGGGGGGGGGK..",
+    "..KDDDDDDDDDDK..",
+  ], 20),
+  waving: bodyRuns([
+    "...KK......KK...",
+    "..KGGWssssWGGG..",
+    ".KGGGGWssWGGGG..",
+    ".KGGGGGWWGGGGG..",
+    ".KGGDGGDWGGGGK..",
+    ".KWWDGGGGGGGGK..",
+    ".KSSDGGGGGGGGK..",
+    ".KSSDGGGGGGGGK..",
+    ".KSSDGGGGGGGGK..",
+    ".KSsDGGGGGGGGK..",
+    ".KsSKDDDDDDDDK..",
+    "..KSSKKKKKKKKK..",
+  ], 20),
+  laptop: bodyRuns([
+    "...KK......KK...",
+    "..KGGWssssWGGK..",
+    ".KGGGGWssWGGGGK.",
+    ".KGGGGGWWGGGGGK.",
+    "..KGGGGGGGGGGK..",
+    "..KGGGGGGGGGGK..",
+    "..KGGGGGGGGGGK..",
+    "..KGGGGGGGGGGK..",
+    "..KGGGGGGGGGGK..",
+    "..KGGGGGGGGGGK..",
+    "..KGGGGGGGGGGK..",
+    "..KDDDDDDDDDDK..",
+  ], 20),
+}
+const LEGS = bodyRuns([
+  "..KjJJhJJhJJjK..",
+  "..KjJJhKKhJJjK..",
+  "..KjJJhKKhJJjK..",
+  "..KjJJhKKhJJjK..",
+  "..KjJJJKKJJJjK..",
+  "..KjJJJKKJJJjK..",
+  "..KllllKKllllK..",
+  ".KWWWGWKKWGWWWK.",
+  ".KcccccKKcccccK.",
+  "..KKKKK..KKKKK..",
+], 32)
+// Pocket edge, drawn over a hand that is in the pocket: [x, y, width]
+const LEFT_POCKET = [7, 32, 3]
+const RIGHT_POCKET = [14, 32, 3]
+
 // How long each resting pose is held
 const POCKETS_MS = 9000
 const CROSSED_MS = 4000
 
-// Now and then: arms crossed. Only the outside is outlined; a soft skin line separates the two forearms.
-const CROSSED_COLORS: Record<string, string> = {
-  K: OUTLINE, G: POLO, D: "#1b564b", W: TRIM, S: SKIN, s: SKIN_SHADE, t: SKIN_LINE,
-}
-const CROSSED_ARMS: Run[] = [
-  ".KK..........KK.",
-  "KGGK........KGGK",
-  "KGGK........KGGK",
-  "KGGKDDDDDDDDKGGK",
-  "KWWtSSSDDDDDtWWK",
-  "KSStSSSSSSSSSSSK",
-  "KSSSttSSSSSSSSsK",
-  "KsSSSSSttttSSssK",
-  ".KKKKKKKKKKKKKK.",
-].flatMap((row, y) =>
-  [...row.matchAll(/([A-Za-z])\1*/g)].map((m) => ({ x: 4 + m.index, y: 20 + y, w: m[0].length, fill: CROSSED_COLORS[m[1]] }))
-)
-const LEFT_ARM_DOWN = shape([5, 21, 6, 23, POLO], [5, 24, 6, 24, TRIM], [5, 25, 6, 28, SKIN], [6, 25, 6, 27, SKIN_SHADE])
-// Waving: arm down, then two hand-drawn frames, since rotating square pixels makes ragged edges
-const WAVE_ARM = [
-  [17, 21, 18, 23, POLO], [19, 21, 19, 23, TRIM], [20, 18, 21, 22, SKIN], [20, 22, 21, 22, SKIN_SHADE],
-] as [number, number, number, number, string][]
+// Waving, with the other hand still in its pocket: arm out, then two hand-drawn frames,
+// since rotating square pixels makes ragged edges. The shoulder side is left open so it joins the shirt.
+const WAVE_SLEEVE = [[18, 21, 18, 23, POLO], [19, 21, 19, 23, TRIM]] as [number, number, number, number, string][]
+const WAVE_ELBOW = [[20, 18, 21, 22, SKIN], [20, 22, 21, 22, SKIN_SHADE]] as [number, number, number, number, string][]
 const WAVE_FRAMES = [
-  shape([17, 21, 18, 23, POLO], [17, 24, 18, 24, TRIM], [17, 25, 18, 28, SKIN], [17, 25, 17, 27, SKIN_SHADE]),
-  shape(...WAVE_ARM, [20, 14, 22, 17, SKIN], [21, 14, 21, 15, SKIN_SHADE]),
-  shape(...WAVE_ARM, [21, 14, 23, 17, SKIN], [22, 14, 22, 15, SKIN_SHADE]),
-]
+  shape(...WAVE_SLEEVE, [20, 21, 23, 22, SKIN], [20, 22, 22, 22, SKIN_SHADE]),
+  shape(...WAVE_SLEEVE, ...WAVE_ELBOW, [20, 14, 22, 17, SKIN], [21, 14, 21, 15, SKIN_SHADE]),
+  shape(...WAVE_SLEEVE, ...WAVE_ELBOW, [21, 14, 23, 17, SKIN], [22, 14, 22, 15, SKIN_SHADE]),
+].map((runs) => runs.filter((r) => r.x > 17))
 const WAVE_RAISE = 0.11
 const WAVE_BEAT = 0.26
 // Laptop: the lid faces us, so the forearms go in behind it and the hands type out of sight
 const LAPTOP_ARMS = [
-  shape([4, 21, 5, 23, POLO], [4, 24, 5, 24, TRIM], [4, 25, 8, 26, SKIN], [5, 27, 8, 27, SKIN_SHADE]),
-  shape([18, 21, 19, 23, POLO], [18, 24, 19, 24, TRIM], [15, 25, 19, 26, SKIN], [15, 27, 18, 27, SKIN_SHADE]),
+  shape([5, 23, 5, 24, POLO], [4, 24, 5, 24, POLO], [4, 25, 5, 25, TRIM], [4, 26, 8, 28, SKIN], [5, 29, 8, 29, SKIN_SHADE]),
+  shape([18, 23, 18, 24, POLO], [18, 24, 19, 24, POLO], [18, 25, 19, 25, TRIM], [15, 26, 19, 28, SKIN], [15, 29, 18, 29, SKIN_SHADE]),
 ]
 
 function Pixels({ runs }: { runs: Run[] }) {
@@ -335,6 +395,7 @@ export function PixelAryan() {
 
   const isShushing = shushWordIdx !== null
   const isWaving = (hovered || heartActive) && !swarming && !isShushing
+  const pose = swarming ? "laptop" : isWaving ? "waving" : armsCrossed ? "crossed" : "pockets"
   const showBubble = hovered || heartActive || swarming || isShushing
 
   return (
@@ -400,49 +461,22 @@ export function PixelAryan() {
 
       {/* Crisp 24x40 Pixel-Art SVG — feet planted on the bottom edge, zero floating */}
       <svg
-        viewBox="0 0 24 40"
+        viewBox="0 3 24 39"
         shapeRendering="crispEdges"
         className="h-12 sm:h-[52px] w-auto block overflow-visible"
         aria-hidden
       >
-        <g transform="translate(0 2)">
-        {/* === JEANS & WHITE SNEAKERS (planted on baseline, never float) === */}
-        <rect x="7" y="28" width="10" height="7" fill="#1a1433" />
-        <rect x="8" y="29" width="3" height="6" fill="#3B6EA5" />
-        <rect x="13" y="29" width="3" height="6" fill="#3B6EA5" />
-        <rect x="8" y="29" width="1" height="6" fill="#2B527E" />
-        <rect x="15" y="29" width="1" height="6" fill="#2B527E" />
-        <rect x="10" y="29" width="1" height="4" fill="#5588BF" />
-        <rect x="13" y="29" width="1" height="4" fill="#5588BF" />
-        <rect x="8" y="34" width="3" height="1" fill="#6E9CCB" />
-        <rect x="13" y="34" width="3" height="1" fill="#6E9CCB" />
+        {/* === BODY: legs are shared, the upper body changes with the pose === */}
+        <Pixels runs={LEGS} />
+        <Pixels runs={UPPER_BODY[pose]} />
+        {(pose === "pockets" || pose === "waving") && (
+          <rect x={LEFT_POCKET[0]} y={LEFT_POCKET[1]} width={LEFT_POCKET[2]} height="1" fill={BODY_COLORS.l} />
+        )}
+        {pose === "pockets" && (
+          <rect x={RIGHT_POCKET[0]} y={RIGHT_POCKET[1]} width={RIGHT_POCKET[2]} height="1" fill={BODY_COLORS.l} />
+        )}
 
-        <rect x="6" y="35" width="12" height="2" fill="#1a1433" />
-        <rect x="7" y="37" width="4" height="1" fill="#1a1433" />
-        <rect x="13" y="37" width="4" height="1" fill="#1a1433" />
-        <rect x="7" y="35" width="4" height="2" fill="#F8FAFC" />
-        <rect x="13" y="35" width="4" height="2" fill="#F8FAFC" />
-        <rect x="7" y="36" width="4" height="1" fill="#CBD5E1" />
-        <rect x="13" y="36" width="4" height="1" fill="#CBD5E1" />
-        <rect x="9" y="35" width="1" height="1" fill="#1f7058" />
-        <rect x="14" y="35" width="1" height="1" fill="#1f7058" />
-
-        {/* === TORSO: GREEN POLO WITH WHITE TRIM === */}
-        <rect x="7" y="19" width="10" height="9" fill="#1a1433" />
-        <rect x="8" y="19" width="8" height="9" fill="#1f7058" />
-        <rect x="8" y="27" width="8" height="1" fill="#1b564b" />
-        <rect x="8" y="22" width="1" height="5" fill="#1b564b" />
-        <rect x="15" y="22" width="1" height="5" fill="#1b564b" />
-        <rect x="11" y="19" width="2" height="1" fill="#e4bc9f" />
-        <rect x="9" y="19" width="1" height="2" fill="#F8FAFC" />
-        <rect x="14" y="19" width="1" height="2" fill="#F8FAFC" />
-        <rect x="11" y="20" width="2" height="3" fill="#F8FAFC" />
-        <rect x="11" y="20" width="1" height="2" fill="#1b564b" />
-
-        </g>
-
-        {/* === ARMS: in pockets or crossed at rest, waving on hover, typing behind the laptop when swarming === */}
-        {swarming ? (
+        {pose === "laptop" && (
           <>
             <g ref={leftArmRef}>
               <Pixels runs={LAPTOP_ARMS[0]} />
@@ -451,39 +485,23 @@ export function PixelAryan() {
               <Pixels runs={LAPTOP_ARMS[1]} />
             </g>
           </>
-        ) : isWaving ? (
-          <>
-            <Pixels runs={LEFT_ARM_DOWN} />
-            {WAVE_FRAMES.map((runs, i) => (
-              <g
-                key={i}
-                ref={(g) => {
-                  waveRefs.current[i] = g
-                }}
-                style={{ visibility: i === 0 ? "visible" : "hidden" }}
-              >
-                <Pixels runs={runs} />
-              </g>
-            ))}
-          </>
-        ) : armsCrossed ? (
-          <Pixels runs={CROSSED_ARMS} />
-        ) : (
-          <>
-            {POCKET_ARMS.map((runs, i) => (
-              <Pixels key={i} runs={runs} />
-            ))}
-            {/* Pocket fronts cover the hands */}
-            <rect x="8" y="32" width="2" height="2" fill="#3B6EA5" />
-            <rect x="14" y="32" width="2" height="2" fill="#3B6EA5" />
-            <rect x="8" y="32" width="2" height="1" fill="#6E9CCB" />
-            <rect x="14" y="32" width="2" height="1" fill="#6E9CCB" />
-          </>
         )}
+        {pose === "waving" &&
+          WAVE_FRAMES.map((runs, i) => (
+            <g
+              key={i}
+              ref={(g) => {
+                waveRefs.current[i] = g
+              }}
+              style={{ visibility: i === 0 ? "visible" : "hidden" }}
+            >
+              <Pixels runs={runs} />
+            </g>
+          ))}
 
         {/* === OPEN SILVER MACBOOK (appears on 2-3 quick clicks) === */}
         {swarming && (
-          <g transform="translate(0 2)">
+          <g transform="translate(0 4)">
             {/* Aluminum lid */}
             <rect x="7" y="20" width="10" height="6" fill="#CBD5E1" />
             <rect x="7" y="20" width="10" height="1" fill="#E2E8F0" />
@@ -561,6 +579,8 @@ export function PixelAryan() {
         {isShushing && (
           <>
             <rect x="9" y="19" width="6" height="2" fill={OUTLINE} />
+            <rect x="10" y="21" width="5" height="2" fill={OUTLINE} />
+            <rect x="11" y="21" width="3" height="2" fill={SKIN} />
             <rect x="10" y="19" width="4" height="2" fill={SKIN} />
             <rect x="12" y="20" width="2" height="1" fill={SKIN_SHADE} />
             <rect x="11" y="16" width="1" height="3" fill="#ffeadb" />
