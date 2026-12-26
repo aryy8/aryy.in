@@ -114,6 +114,7 @@ const bodyRuns = (rows: string[], top: number): Run[] =>
     [...row.matchAll(/([A-Za-z])\1*/g)].map((m) => ({ x: 4 + m.index, y: top + y, w: m[0].length, fill: BODY_COLORS[m[1]] }))
   )
 
+// Pockets sit on the sides of the jeans with a slanted opening, and the hands slip in from outside.
 // Sleeves share the shoulders with the torso, and arms are split from it by a dark green fold, not an outline
 const UPPER_BODY = {
   pockets: bodyRuns([
@@ -128,7 +129,9 @@ const UPPER_BODY = {
     ".KSSDGGGGGGDSSK.",
     ".KSsDGGGGGGDsSK.",
     ".KsSKDDDDDDKSsK.",
-    "..KSSKKKKKKSSK..",
+    "..KSSlJJJJlSSK..",
+    "..KSljJJJJjlSK..",
+    "..KljJhKKhJjlK..",
   ], 20),
   crossed: bodyRuns([
     "...KK......KK...",
@@ -156,7 +159,9 @@ const UPPER_BODY = {
     ".KSSDGGGGGGGGK..",
     ".KSsDGGGGGGGGK..",
     ".KsSKDDDDDDDDK..",
-    "..KSSKKKKKKKKK..",
+    "..KSSlJJJJlJjK..",
+    "..KSljJJJJJljK..",
+    "..KljJhKKhJjlK..",
   ], 20),
   laptop: bodyRuns([
     "...KK......KK...",
@@ -174,8 +179,8 @@ const UPPER_BODY = {
   ], 20),
 }
 const LEGS = bodyRuns([
-  "..KjJJhJJhJJjK..",
-  "..KjJJhKKhJJjK..",
+  "..KjlJJJJJJljK..",
+  "..KljJhKKhJjlK..",
   "..KjJJhKKhJJjK..",
   "..KjJJhKKhJJjK..",
   "..KjJJJKKJJJjK..",
@@ -185,10 +190,6 @@ const LEGS = bodyRuns([
   ".KcccccKKcccccK.",
   "..KKKKK..KKKKK..",
 ], 32)
-// Pocket edge, drawn over a hand that is in the pocket: [x, y, width]
-const LEFT_POCKET = [7, 32, 3]
-const RIGHT_POCKET = [14, 32, 3]
-
 // How long each resting pose is held
 const POCKETS_MS = 9000
 const CROSSED_MS = 4000
@@ -469,13 +470,6 @@ export function PixelAryan() {
         {/* === BODY: legs are shared, the upper body changes with the pose === */}
         <Pixels runs={LEGS} />
         <Pixels runs={UPPER_BODY[pose]} />
-        {(pose === "pockets" || pose === "waving") && (
-          <rect x={LEFT_POCKET[0]} y={LEFT_POCKET[1]} width={LEFT_POCKET[2]} height="1" fill={BODY_COLORS.l} />
-        )}
-        {pose === "pockets" && (
-          <rect x={RIGHT_POCKET[0]} y={RIGHT_POCKET[1]} width={RIGHT_POCKET[2]} height="1" fill={BODY_COLORS.l} />
-        )}
-
         {pose === "laptop" && (
           <>
             <g ref={leftArmRef}>
