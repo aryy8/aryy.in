@@ -114,7 +114,7 @@ const bodyRuns = (rows: string[], top: number): Run[] =>
     [...row.matchAll(/([A-Za-z])\1*/g)].map((m) => ({ x: 4 + m.index, y: top + y, w: m[0].length, fill: BODY_COLORS[m[1]] }))
   )
 
-// Pockets sit on the sides of the jeans with a slanted opening, and the hands slip in from outside.
+// In the pocket pose the arms hang outside the body and the hands go in at the outer seam, not in front.
 // Sleeves share the shoulders with the torso, and arms are split from it by a dark green fold, not an outline
 const UPPER_BODY = {
   pockets: bodyRuns([
@@ -122,16 +122,16 @@ const UPPER_BODY = {
     "..KGGWssssWGGK..",
     ".KGGGGWssWGGGGK.",
     ".KGGGGGWWGGGGGK.",
-    ".KGGDGGDWGGDGGK.",
-    ".KWWDGGGGGGDWWK.",
-    ".KSSDGGGGGGDSSK.",
-    ".KSSDGGGGGGDSSK.",
-    ".KSSDGGGGGGDSSK.",
-    ".KSsDGGGGGGDsSK.",
-    ".KsSKDDDDDDKSsK.",
-    "..KSSlJJJJlSSK..",
-    "..KSljJJJJjlSK..",
-    "..KljJhKKhJjlK..",
+    "KGGDGGGDWGGGDGGK",
+    "KWWDGGGGGGGGDWWK",
+    "KSSDGGGGGGGGDSSK",
+    "KSSDGGGGGGGGDSSK",
+    "KSSDGGGGGGGGDSSK",
+    "KsSDGGGGGGGGDSsK",
+    ".KSSDDDDDDDDSSK.",
+    ".KsSlJJJJJJlSsK.",
+    ".KjllJJJJJJlljK.",
+    ".KjJJJhKKhJJJjK.",
   ], 20),
   crossed: bodyRuns([
     "...KK......KK...",
@@ -152,16 +152,16 @@ const UPPER_BODY = {
     "..KGGWssssWGGG..",
     ".KGGGGWssWGGGG..",
     ".KGGGGGWWGGGGG..",
-    ".KGGDGGDWGGGGK..",
-    ".KWWDGGGGGGGGK..",
-    ".KSSDGGGGGGGGK..",
-    ".KSSDGGGGGGGGK..",
-    ".KSSDGGGGGGGGK..",
-    ".KSsDGGGGGGGGK..",
-    ".KsSKDDDDDDDDK..",
-    "..KSSlJJJJlJjK..",
-    "..KSljJJJJJljK..",
-    "..KljJhKKhJjlK..",
+    "KGGDGGGDWGGGGK..",
+    "KWWDGGGGGGGGGK..",
+    "KSSDGGGGGGGGGK..",
+    "KSSDGGGGGGGGGK..",
+    "KSSDGGGGGGGGGK..",
+    "KsSDGGGGGGGGGK..",
+    ".KSSDDDDDDDDDK..",
+    ".KsSlJJJJJJlJK..",
+    ".KjllJJJJJJljK..",
+    ".KjJJJhKKhJjlK..",
   ], 20),
   laptop: bodyRuns([
     "...KK......KK...",
