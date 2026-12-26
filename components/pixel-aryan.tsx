@@ -16,6 +16,50 @@ const SHUSH_STEPS = SHUSH_MESSAGES.flatMap((msg, msgIdx) =>
 )
 const SHUSH_LAST_AT = SHUSH_STEPS[SHUSH_STEPS.length - 1].at
 
+// The head is copied pixel for pixel from the maker character on mint (mintdesign.site).
+// Lenses are left as skin here: the eyes and glasses are drawn on top so they can move and blink.
+const HEAD_COLORS: Record<string, string> = {
+  a: "#1a1433", // outline
+  b: "#231c27", // hair
+  c: "#463f4a", // hair highlight
+  d: "#1f182d", // hair edge
+  e: "#f8dcc4", // skin
+  g: "#e4bc9f", // skin shadow
+  i: "#e5cbb6", // stubble
+}
+const HEAD_X = 3
+const HEAD_ROWS = [
+  ".....aaaaaaa......",
+  "...aabbbbbbbaaa...",
+  "..abbbbccbbbbbba..",
+  ".abbbbccbbbbbbbba.",
+  "abbbbccbbbbcbbbbba",
+  "abbbbbbbbbccbbbbba",
+  "abbbbbbbbccbbbbbba",
+  "abbbbbdbbbbbbbbbba",
+  "abbbbdedbdbbbbbbba",
+  "abbbdeeededbdbbbba",
+  ".abdeeeeeeededbba.",
+  ".addebbeeebbeedda.",
+  ".aedeeeeeeeeeedea.",
+  ".ageeeeeeeeeeeega.",
+  ".aeeeeeeeeeeeegea.",
+  "..aieeeegeeeeeia..",
+  "..aiiieeeeeiiiia..",
+  "..aiiiiiiiiiiiia..",
+  "..aiiiiiiiiiiiia..",
+  "...aiiiiiiiiiia...",
+  "....aaggggggaa....",
+]
+const HEAD_RUNS = HEAD_ROWS.flatMap((row, y) =>
+  [...row.matchAll(/([a-z])\1*/g)].map((m) => ({
+    x: HEAD_X + m.index,
+    y,
+    w: m[0].length,
+    fill: HEAD_COLORS[m[1]],
+  }))
+)
+
 export function PixelAryan() {
   const wrapRef = useRef<HTMLSpanElement>(null)
   const headRef = useRef<SVGGElement>(null)
@@ -105,8 +149,9 @@ export function PixelAryan() {
       }
 
       if (eyesRef.current) {
-        const ex = current.x * (isSwarm ? 0.55 : 1.1)
-        const ey = current.y * 0.55 + swarmBlend * 0.45
+        // Pupils rest at the right of each lens, so they have more room to the left than under the right rim
+        const ex = current.x * (current.x < 0 ? 1 : 0.35) * (isSwarm ? 0.5 : 1)
+        const ey = Math.min(0.5, current.y * 0.45 + swarmBlend * 0.35)
         eyesRef.current.style.transform = `translate3d(${ex.toFixed(3)}px, ${ey.toFixed(3)}px, 0)`
       }
 
@@ -266,64 +311,65 @@ export function PixelAryan() {
         )}
       </span>
 
-      {/* Crisp 24x38 Pixel-Art SVG — feet planted at y=37, zero floating */}
+      {/* Crisp 24x39 Pixel-Art SVG — feet planted on the bottom edge, zero floating */}
       <svg
-        viewBox="0 0 24 38"
+        viewBox="0 0 24 39"
         shapeRendering="crispEdges"
         className="h-12 sm:h-[52px] w-auto block overflow-visible"
         aria-hidden
       >
+        <g transform="translate(0 2)">
         {/* === LEGS & WHITE SNEAKERS (planted on baseline, never float) === */}
         <rect x="8" y="27" width="3" height="7" fill="#3B6EA5" />
         <rect x="13" y="27" width="3" height="7" fill="#3B6EA5" />
         <rect x="8" y="27" width="1" height="7" fill="#2B527E" />
         <rect x="15" y="27" width="1" height="7" fill="#2B527E" />
-        <rect x="7" y="27" width="1" height="7" fill="#181412" />
-        <rect x="11" y="28" width="2" height="6" fill="#181412" />
-        <rect x="16" y="27" width="1" height="7" fill="#181412" />
+        <rect x="7" y="27" width="1" height="7" fill="#1a1433" />
+        <rect x="11" y="28" width="2" height="6" fill="#1a1433" />
+        <rect x="16" y="27" width="1" height="7" fill="#1a1433" />
 
         <rect x="7" y="34" width="4" height="2" fill="#F8FAFC" />
         <rect x="13" y="34" width="4" height="2" fill="#F8FAFC" />
         <rect x="7" y="35" width="4" height="1" fill="#CBD5E1" />
         <rect x="13" y="35" width="4" height="1" fill="#CBD5E1" />
-        <rect x="6" y="34" width="1" height="2" fill="#181412" />
-        <rect x="7" y="36" width="4" height="1" fill="#181412" />
-        <rect x="11" y="34" width="1" height="2" fill="#181412" />
-        <rect x="12" y="34" width="1" height="2" fill="#181412" />
-        <rect x="13" y="36" width="4" height="1" fill="#181412" />
-        <rect x="17" y="34" width="1" height="2" fill="#181412" />
+        <rect x="6" y="34" width="1" height="2" fill="#1a1433" />
+        <rect x="7" y="36" width="4" height="1" fill="#1a1433" />
+        <rect x="11" y="34" width="1" height="2" fill="#1a1433" />
+        <rect x="12" y="34" width="1" height="2" fill="#1a1433" />
+        <rect x="13" y="36" width="4" height="1" fill="#1a1433" />
+        <rect x="17" y="34" width="1" height="2" fill="#1a1433" />
 
         {/* === TORSO: GREEN POLO WITH WHITE TRIM === */}
-        <rect x="8" y="19" width="8" height="8" fill="#11694E" />
-        <rect x="8" y="25" width="8" height="2" fill="#0C4F3A" />
-        <rect x="11" y="19" width="2" height="1" fill="#E8B48A" />
+        <rect x="8" y="19" width="8" height="8" fill="#1f7058" />
+        <rect x="8" y="25" width="8" height="2" fill="#1b564b" />
+        <rect x="11" y="19" width="2" height="1" fill="#e4bc9f" />
         <rect x="9" y="19" width="1" height="2" fill="#F8FAFC" />
         <rect x="14" y="19" width="1" height="2" fill="#F8FAFC" />
         <rect x="11" y="20" width="2" height="3" fill="#F8FAFC" />
-        <rect x="11" y="20" width="1" height="2" fill="#0C4F3A" />
-        <rect x="7" y="19" width="1" height="8" fill="#181412" />
-        <rect x="16" y="19" width="1" height="8" fill="#181412" />
-        <rect x="8" y="27" width="8" height="1" fill="#181412" />
+        <rect x="11" y="20" width="1" height="2" fill="#1b564b" />
+        <rect x="7" y="19" width="1" height="8" fill="#1a1433" />
+        <rect x="16" y="19" width="1" height="8" fill="#1a1433" />
+        <rect x="8" y="27" width="8" height="1" fill="#1a1433" />
 
         {/* === LEFT ARM === */}
         <g ref={leftArmRef} style={{ transformOrigin: "7px 20px" }}>
-          <rect x="5" y="19" width="2" height="3" fill="#11694E" />
+          <rect x="5" y="19" width="2" height="3" fill="#1f7058" />
           <rect x="5" y="22" width="2" height="1" fill="#F8FAFC" />
-          <rect x="5" y="23" width="2" height="3" fill="#F2B88D" />
-          <rect x="4" y="20" width="1" height="6" fill="#181412" />
-          <rect x="5" y="19" width="2" height="1" fill="#181412" />
-          <rect x="5" y="26" width="2" height="1" fill="#181412" />
+          <rect x="5" y="23" width="2" height="3" fill="#f8dcc4" />
+          <rect x="4" y="20" width="1" height="6" fill="#1a1433" />
+          <rect x="5" y="19" width="2" height="1" fill="#1a1433" />
+          <rect x="5" y="26" width="2" height="1" fill="#1a1433" />
         </g>
 
         {/* === RIGHT ARM (hidden when shushing so finger-on-lips pose takes over cleanly) === */}
         {!isShushing && (
           <g ref={armRef} style={{ transformOrigin: "17px 20px" }}>
-            <rect x="17" y="19" width="2" height="3" fill="#11694E" />
+            <rect x="17" y="19" width="2" height="3" fill="#1f7058" />
             <rect x="17" y="22" width="2" height="1" fill="#F8FAFC" />
-            <rect x="17" y="23" width="2" height="3" fill="#F2B88D" />
-            <rect x="19" y="20" width="1" height="6" fill="#181412" />
-            <rect x="17" y="19" width="2" height="1" fill="#181412" />
-            <rect x="17" y="26" width="2" height="1" fill="#181412" />
+            <rect x="17" y="23" width="2" height="3" fill="#f8dcc4" />
+            <rect x="19" y="20" width="1" height="6" fill="#1a1433" />
+            <rect x="17" y="19" width="2" height="1" fill="#1a1433" />
+            <rect x="17" y="26" width="2" height="1" fill="#1a1433" />
           </g>
         )}
 
@@ -337,90 +383,69 @@ export function PixelAryan() {
             <rect x="7" y="20" width="10" height="1" fill="#E2E8F0" />
             <rect x="7" y="25" width="10" height="1" fill="#94A3B8" />
             {/* Lid outline */}
-            <rect x="6" y="20" width="1" height="6" fill="#181412" />
-            <rect x="17" y="20" width="1" height="6" fill="#181412" />
-            <rect x="7" y="19" width="10" height="1" fill="#181412" />
-            <rect x="7" y="26" width="10" height="1" fill="#181412" />
+            <rect x="6" y="20" width="1" height="6" fill="#1a1433" />
+            <rect x="17" y="20" width="1" height="6" fill="#1a1433" />
+            <rect x="7" y="19" width="10" height="1" fill="#1a1433" />
+            <rect x="7" y="26" width="10" height="1" fill="#1a1433" />
             {/* Glowing pixel Apple logo on lid */}
             <rect x="11" y="22" width="2" height="2" fill="#FFFFFF" />
             {/* MacBook base edge */}
             <rect x="6" y="26" width="12" height="1" fill="#94A3B8" />
-            <rect x="6" y="27" width="12" height="1" fill="#181412" />
+            <rect x="6" y="27" width="12" height="1" fill="#1a1433" />
           </g>
         )}
 
+        </g>
+
         {/* === HEAD, HAIR, GLASSES & CURSOR-TRACKING EYES === */}
-        <g ref={headRef} style={{ transformOrigin: "12px 18px" }}>
-          {/* Face skin */}
-          <rect x="6" y="7" width="12" height="10" fill="#F2B88D" />
-          <rect x="7" y="17" width="10" height="1" fill="#F2B88D" />
-          {/* Ears */}
-          <rect x="5" y="12" width="1" height="3" fill="#E39D6F" />
-          <rect x="18" y="12" width="1" height="3" fill="#E39D6F" />
-          <rect x="4" y="12" width="1" height="3" fill="#181412" />
-          <rect x="19" y="12" width="1" height="3" fill="#181412" />
-          {/* Rosy cheeks */}
-          <rect x="7" y="14" width="2" height="1" fill="#E99684" />
-          <rect x="15" y="14" width="2" height="1" fill="#E99684" />
-          {/* Smile */}
-          <rect x="10" y="16" width="4" height="1" fill="#B86B52" />
-          {(hovered || heartActive || swarming) && (
+        <g ref={headRef} style={{ transformOrigin: "12px 20px" }}>
+          {HEAD_RUNS.map((r) => (
+            <rect key={`${r.x}-${r.y}`} x={r.x} y={r.y} width={r.w} height={1} fill={r.fill} />
+          ))}
+
+          {/* Small closed smile, a touch wider when he's happy */}
+          {hovered || heartActive || swarming ? (
             <>
-              <rect x="9" y="15" width="1" height="1" fill="#B86B52" />
-              <rect x="14" y="15" width="1" height="1" fill="#B86B52" />
+              <rect x="9" y="17" width="5" height="1" fill="#966d5c" />
+              <rect x="8" y="16" width="1" height="1" fill="#966d5c" />
+              <rect x="14" y="16" width="1" height="1" fill="#966d5c" />
+            </>
+          ) : (
+            <>
+              <rect x="10" y="17" width="3" height="1" fill="#966d5c" />
+              <rect x="9" y="16" width="1" height="1" fill="#966d5c" />
+              <rect x="13" y="16" width="1" height="1" fill="#966d5c" />
             </>
           )}
 
-          {/* Head outline */}
-          <rect x="5" y="7" width="1" height="5" fill="#181412" />
-          <rect x="18" y="7" width="1" height="5" fill="#181412" />
-          <rect x="5" y="15" width="1" height="2" fill="#181412" />
-          <rect x="18" y="15" width="1" height="2" fill="#181412" />
-          <rect x="6" y="17" width="1" height="1" fill="#181412" />
-          <rect x="17" y="17" width="1" height="1" fill="#181412" />
-          <rect x="7" y="18" width="10" height="1" fill="#181412" />
-
-          {/* Short black hair */}
-          <rect x="7" y="3" width="10" height="4" fill="#262220" />
-          <rect x="6" y="4" width="12" height="4" fill="#262220" />
-          <rect x="5" y="6" width="1" height="3" fill="#262220" />
-          <rect x="18" y="6" width="1" height="3" fill="#262220" />
-          <rect x="7" y="8" width="2" height="1" fill="#262220" />
-          <rect x="10" y="8" width="2" height="1" fill="#262220" />
-          <rect x="14" y="8" width="2" height="1" fill="#262220" />
-          <rect x="8" y="4" width="4" height="1" fill="#3D3734" />
-          <rect x="13" y="5" width="3" height="1" fill="#3D3734" />
-          <rect x="7" y="10" width="3" height="1" fill="#1C1917" />
-          <rect x="14" y="10" width="3" height="1" fill="#1C1917" />
-
-          {/* Eyes (sclera + sub-pixel smooth cursor-following pupils + natural blink) */}
-          <g className="animate-pixel-blink" style={{ transformOrigin: "12px 12px" }}>
-            <rect x="7" y="12" width="3" height="2" fill="#FFFDF9" />
-            <rect x="14" y="12" width="3" height="2" fill="#FFFDF9" />
+          {/* Eyes (lens glint + sub-pixel smooth cursor-following pupils + natural blink) */}
+          <g className="animate-pixel-blink" style={{ transformOrigin: "12px 14px" }}>
+            <rect x="8" y="13" width="2" height="2" fill="#fcf1e7" />
+            <rect x="13" y="13" width="2" height="2" fill="#fcf1e7" />
             <g ref={eyesRef} shapeRendering="geometricPrecision" className="will-change-transform">
-              <rect x="8" y="12" width="2" height="2" fill="#181412" />
-              <rect x="15" y="12" width="2" height="2" fill="#181412" />
-              <rect x="8" y="12" width="1" height="1" fill="#FFFFFF" opacity="0.75" />
-              <rect x="15" y="12" width="1" height="1" fill="#FFFFFF" opacity="0.75" />
+              <rect x="9" y="13" width="1" height="2" fill="#1a1433" />
+              <rect x="14" y="13" width="1" height="2" fill="#1a1433" />
             </g>
           </g>
 
-          {/* Light-framed rectangular glasses + subtle screen reflection when swarming */}
-          <g opacity="0.9">
-            <rect x="6" y="11" width="5" height="1" fill="#CBD5E1" />
-            <rect x="6" y="14" width="5" height="1" fill="#CBD5E1" />
-            <rect x="6" y="12" width="1" height="2" fill="#CBD5E1" />
-            <rect x="10" y="12" width="1" height="2" fill="#CBD5E1" />
-            <rect x="11" y="12" width="2" height="1" fill="#CBD5E1" />
-            <rect x="13" y="11" width="5" height="1" fill="#CBD5E1" />
-            <rect x="13" y="14" width="5" height="1" fill="#CBD5E1" />
-            <rect x="13" y="12" width="1" height="2" fill="#CBD5E1" />
-            <rect x="17" y="12" width="1" height="2" fill="#CBD5E1" />
+          {/* See-through glasses with light grey rims + subtle screen reflection when swarming */}
+          <g fill="#b4bcc6">
+            <rect x="7" y="12" width="4" height="1" />
+            <rect x="7" y="15" width="4" height="1" />
+            <rect x="7" y="13" width="1" height="2" />
+            <rect x="10" y="13" width="1" height="2" />
+            <rect x="12" y="12" width="4" height="1" />
+            <rect x="12" y="15" width="4" height="1" />
+            <rect x="12" y="13" width="1" height="2" />
+            <rect x="15" y="13" width="1" height="2" />
+            <rect x="6" y="13" width="1" height="1" />
+            <rect x="11" y="13" width="1" height="1" />
+            <rect x="16" y="13" width="2" height="1" />
           </g>
           {swarming && (
             <g opacity="0.28">
-              <rect x="7" y="12" width="3" height="2" fill="#38BDF8" />
-              <rect x="14" y="12" width="3" height="2" fill="#38BDF8" />
+              <rect x="8" y="13" width="2" height="2" fill="#38BDF8" />
+              <rect x="13" y="13" width="2" height="2" fill="#38BDF8" />
             </g>
           )}
 
@@ -428,14 +453,14 @@ export function PixelAryan() {
           {isShushing && (
             <g>
               {/* Small fist tucked under the chin */}
-              <rect x="11" y="18" width="3" height="2" fill="#F2B88D" />
-              <rect x="13" y="19" width="1" height="1" fill="#E39D6F" />
-              <rect x="10" y="18" width="1" height="2" fill="#181412" />
-              <rect x="14" y="18" width="1" height="2" fill="#181412" />
+              <rect x="11" y="20" width="3" height="2" fill="#f8dcc4" />
+              <rect x="13" y="21" width="1" height="1" fill="#e4bc9f" />
+              <rect x="10" y="20" width="1" height="2" fill="#1a1433" />
+              <rect x="14" y="20" width="1" height="2" fill="#1a1433" />
               {/* Slim 1px index finger resting on the lips */}
-              <rect x="11" y="15" width="1" height="3" fill="#F7C7A3" />
-              <rect x="12" y="15" width="1" height="3" fill="#E39D6F" />
-              <rect x="11" y="15" width="1" height="1" fill="#FFE4CF" />
+              <rect x="11" y="17" width="1" height="3" fill="#f8dcc4" />
+              <rect x="12" y="17" width="1" height="3" fill="#e4bc9f" />
+              <rect x="11" y="17" width="1" height="1" fill="#FFE4CF" />
             </g>
           )}
         </g>
